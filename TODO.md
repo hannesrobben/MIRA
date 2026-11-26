@@ -110,14 +110,6 @@ paper; MI-76 (ICC check, done) before any ICC number is published.
 
 ### Phase 6 — Integration
 
-- [ ] MI-62: Offline use on experiment files [phase: 6]
-  - Priority: medium
-  - Size: M
-  - Depends on: MI-10, MI-30, MI-40, MI-53
-  - Done when: fusion, stitching and comparison run on `experiment.h5` and the raw archive, and write
-    results under `/analysis` through the access layer of nanofactorysystem (`ExperimentFile`, optional
-    dependency).
-
 - [ ] MI-61: GPU kernels [phase: 6]
   - Priority: low
   - Size: M
@@ -212,6 +204,7 @@ paper; MI-76 (ICC check, done) before any ICC number is published.
 
 ## Done
 <!-- Claude Code adds: - [x] MI-<n>: title — YYYY-MM-DD — 1–2 sentences on what changed — commits: `<sha>`, … -->
+- [x] MI-62: Offline use on experiment files — 2026-11-26 — `mira.experiment`: tiles and layers from nanofactorysystem `experiment.h5` (schema 1.3), offline fusion / stitching of a stored group through the service plug-in path (`rebuild_layer`, stored `GroupSpec`), tiles from raw frames of the file or the DHMConnect archive (`tile_from_raw` with OffAxisHolo, end-to-end test), comparison (`evaluate_group`), results under `/analysis` through nanofactorysystem's `ExperimentFile.save_result` (`save_report`, `save_layer_product`) — commits: `b6d014d`.
 - [x] MI-60: Plug-in for the DHM service (G5-new) — 2026-11-19 — `mira.plugins.dhmconnect`: `open_group(GroupSpec, params)` → `GroupSession.add_tile` (product or `ProductSet` message, idempotent) → `close()` / `close_message()` → `LayerProduct` 1.0 (validated with the DHMConnect schema); fusion vs stitching from the footprint; M7 thresholds required from the parameter set; per-tile timings — commits: `b4926bb`, `2e21736`, `a2ea648`.
 - [x] MI-42: Size limits — 2026-11-19 — mosaic state in complex64 / float32 throughout; `mira.mosaic.mosaic_memory_bytes` documents state and peak memory from coefficients measured with `tracemalloc` (300 µm at 63x ≈ 250 MB state, 520 MB peak); tested for 3 × 3 and 4 × 4 rasters — commits: `f6a93fb`.
 - [x] MI-43: A-posteriori reference mask from detection (G10 SA4) — 2026-11-19 — `mira.mosaic.detect_reference_region` (Otsu split on the unwrapped tile with alternating plane fit, contrast test against the robust substrate noise) used per tile when no `occupied_um` exists; detections that conflict with structure seen by earlier tiles fall back to `whole_field`; stitched result equals the a-priori one within 0.015 rad on MI-22 fields — commits: `331b946`.

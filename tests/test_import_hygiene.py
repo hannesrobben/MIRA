@@ -33,6 +33,7 @@ def _modules_after(statement: str) -> set[str]:
         "import mira.analysis.comparison, mira.analysis.reliability",
         "import mira.analysis.topology, mira.analysis.sensitivity",
         "import mira.processing.registration, mira.processing.calibration",
+        "import mira.experiment",
     ],
 )
 def test_import_does_not_load_heavy_modules(statement):

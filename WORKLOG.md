@@ -442,3 +442,15 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** `python -m pytest`: 232 passed, 3 skipped, 1 xfailed.
 - **Commits:** `3ab644d` test(geometry): vendor the StageImageCalibration contract example [MI-11], `b246d61` docs(geometry): point the calibration format at the dhmconnect contract [MI-11]. Branch `test/vendor-stage-image-calibration`, not merged.
 - **Follow-ups:** none (MI-11 is already Done; no TODO.md change).
+
+### 2026-11-26 14:25 CET — [MI-62] Offline use on experiment files
+- **Status:** done
+- **Changes:**
+  - `src/mira/experiment.py` (new): `open_experiment`, `read_tile` (ProductSet → `TileProduct`), `group_info`, `read_layer` (`LayerProduct.from_h5`), `rebuild_layer` (stored `GroupSpec` + member tiles → `GroupSession` → `LayerProduct`, plug-in parameters without defaults, M7), `tile_from_raw` (frames via `offaxisholo.io.experiment.capture_frames`, reconstruction function from the caller, capture context from the stored ProductSet), `evaluate_group` (`evaluate_layer`, source `mira.offline`), `save_report` / `save_layer_product` (`ExperimentFile.save_result`, header as attribute, buffers as datasets).
+  - `tests/test_experiment_file.py` (new): vendored example (tiles, layer, group), offline rebuild, comparison against a flat target and saving through a fake `ExperimentFile`, clear errors without the access layer or OffAxisHolo, raw archive → OffAxisHolo → tiles → rebuild (skipped without OffAxisHolo; run in the OffAxisHolo venv: passed).
+  - `tests/fixtures/nanofactorysystem_dhm_example.h5` (new): copy of nanofactorysystem `test/storage/data/dhm_example/experiment.h5` (`12686ef` there).
+  - `tests/test_import_hygiene.py`: `import mira.experiment` stays light.
+  - `TODO.md`: MI-62 to Done. `WORKLOG.md`: this entry.
+- **Tests:** `.venv` (Python 3.12): `python -m pytest` 242 passed, 4 skipped, 1 xfailed (MI-79); the raw end-to-end test with OffAxisHolo installed: 2 passed; black clean.
+- **Commits:** `b6d014d` feat(experiment): offline fusion, stitching and comparison on experiment.h5 [MI-62]; this docs(todo) commit.
+- **Follow-ups:** the writing path was tested with a fake `ExperimentFile`; a run against the real access layer needs nanofactorysystem's `analysis/` on the path (done there when T90 stores reports). Targets in the file come with T89. Part of the cross-repository work package AP4 (planning 2026-11-26) with nanofactorysystem T83 / T79, DHMConnect DL-B7 and OffAxisHolo K12.
