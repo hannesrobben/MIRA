@@ -472,3 +472,13 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** none (todo files only).
 - **Commits:** this docs(todo) commit on branch `docs/gui-review-todos`.
 - **Follow-ups:** none.
+
+### 2026-12-02 20:25 CET — [MI-23] Control-point registration with residual QC
+- **Status:** done
+- **Changes:**
+  - `src/mira/register.py`: `ControlPointFit`, `fit_control_points`, `registration_from_control_points`, `check_registration`, `OUTLIER_K`, `OUTLIER_FLOOR_UM`.
+  - `tests/test_control_points.py` (new): 12 synthetic tests (exact and noisy rigid transforms with stated tolerances, scale, mirror, outlier, fewer than three pairs, bad input, RMS limit, check / replace of an automatic registration, rotated fit).
+  - `TODO.md`: MI-23 to Done. `WORKLOG.md`: this entry.
+- **Tests:** `python -m pytest` (Python 3.14 venv): 196 passed, 62 skipped, 1 xfailed (before: 184 passed); black clean.
+- **Commits:** `eb0867c` feat(registration): add control-point fit with residual QC [MI-23], plus this docs(todo) commit on `feat/mi-23-control-points`.
+- **Follow-ups:** the defaults of the outlier rule (3.0, 0.01 µm) and the RMS limit are to be checked with real control points (M7); the GUI (MI-90 ff.) provides the point picking. Integration note: mark 4–6 features on two overlapping tiles and compare `check_registration` with the phase-correlation result.

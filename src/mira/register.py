@@ -36,7 +36,15 @@ import numpy as np
 from .products import Grid
 from .utils.exceptions import ValidationError
 
-__all__ = ["TileRegistration", "register_pair", "corrected_grid"]
+__all__ = [
+    "TileRegistration",
+    "register_pair",
+    "corrected_grid",
+    "ControlPointFit",
+    "fit_control_points",
+    "registration_from_control_points",
+    "check_registration",
+]
 
 _SIGNALS = ("field", "amplitude", "phase")
 
@@ -397,3 +405,213 @@ def register_pair(
         overlap_px=(int(overlap[0]), int(overlap[1])),
         measured_shift_um=measured,
     )
+
+
+# ---------------------------------------------------------------------------
+# Control points (MI-23): check of and fallback for the image registration
+# ---------------------------------------------------------------------------
+
+#: Default outlier rule of :func:`fit_control_points`: a point is an outlier if
+#: its residual exceeds ``OUTLIER_K`` robust standard deviations
+#: (1.4826 x median residual) and at least ``OUTLIER_FLOOR_UM``.
+OUTLIER_K = 3.0
+OUTLIER_FLOOR_UM = 0.01
+
+
+@dataclass(frozen=True)
+class ControlPointFit:
+    """Rigid (optionally uniformly scaled) fit ``b = scale * R @ a + t``.
+
+    All coordinates are ``(y, x)`` in µm (axis 0 = y, as every MIRA grid).
+
+    Parameters
+    ----------
+    rotation : ndarray (2, 2)
+        Proper rotation (determinant +1; a mirror is never fitted).
+    angle_rad : float
+        Rotation angle, counter-clockwise in the (x, y) plane.
+    scale : float
+        Uniform scale (1.0 unless the fit allowed a scale).
+    translation_um : tuple of float
+        ``t`` as ``(y, x)``.
+    rms_um : float
+        RMS of the residuals of all points.
+    residuals_um : ndarray (n,)
+        Residual length per point.
+    outliers : ndarray of bool (n,)
+        Points that fail the outlier rule.
+    n_points : int
+        Number of point pairs.
+    """
+
+    rotation: np.ndarray
+    angle_rad: float
+    scale: float
+    translation_um: tuple[float, float]
+    rms_um: float
+    residuals_um: np.ndarray
+    outliers: np.ndarray
+    n_points: int
+
+    def apply(self, points_um) -> np.ndarray:
+        """Map points ``(n, 2)`` (y, x) of set a into set b."""
+        p = np.asarray(points_um, dtype=float).reshape(-1, 2)
+        return self.scale * p @ self.rotation.T + np.asarray(self.translation_um)
+
+    def shift_at(self, point_um) -> tuple[float, float]:
+        """Displacement ``apply(p) - p`` at one point ``(y, x)``."""
+        p = np.asarray(point_um, dtype=float).reshape(1, 2)
+        d = (self.apply(p) - p)[0]
+        return (float(d[0]), float(d[1]))
+
+
+def fit_control_points(
+    points_a_um,
+    points_b_um,
+    *,
+    allow_scale: bool = False,
+    max_rms_um: float | None = None,
+    outlier_k: float = OUTLIER_K,
+    outlier_floor_um: float = OUTLIER_FLOOR_UM,
+) -> ControlPointFit:
+    """Fit the rigid transform that maps control points a onto b (Kabsch).
+
+    Parameters
+    ----------
+    points_a_um, points_b_um : array_like (n, 2)
+        The same features, ``(y, x)`` in µm, in both data sets (row i of a
+        belongs to row i of b).
+    allow_scale : bool
+        Fit a uniform scale as well (Umeyama); default rigid.
+    max_rms_um : float, optional
+        Limit of the RMS residual; above it a :class:`ValidationError` is
+        raised. No default (as the registration limits, until M7).
+    outlier_k, outlier_floor_um : float
+        Outlier rule: residual > ``outlier_k`` x 1.4826 x median residual and
+        > ``outlier_floor_um`` (defaults 3.0 and 0.01 µm).
+
+    Returns
+    -------
+    ControlPointFit
+
+    Raises
+    ------
+    ValidationError
+        Fewer than three point pairs, shapes that do not match, collinear
+        points, or an RMS above ``max_rms_um``; the message names the next
+        action.
+
+    Notes
+    -----
+    The automatic registration (:func:`register_pair`) stays the first step;
+    control points check it (:func:`check_registration`) or replace it on
+    request (:func:`registration_from_control_points`).
+    """
+    a = np.asarray(points_a_um, dtype=float)
+    b = np.asarray(points_b_um, dtype=float)
+    if a.ndim != 2 or a.shape[1:] != (2,) or a.shape != b.shape:
+        raise ValidationError(
+            f"Control points must be two arrays of the same shape (n, 2) as (y, x) "
+            f"in µm; got {a.shape} and {b.shape}. Pair every point of set a with "
+            f"its point in set b."
+        )
+    n = a.shape[0]
+    if n < 3:
+        raise ValidationError(
+            f"{n} control point pair(s) given; at least three are needed. Mark "
+            f"more features in both data sets or keep the automatic registration."
+        )
+    if not (np.all(np.isfinite(a)) and np.all(np.isfinite(b))):
+        raise ValidationError("Control points contain NaN or inf; remove them.")
+    ca, cb = a.mean(axis=0), b.mean(axis=0)
+    da, db = a - ca, b - cb
+    var_a = float(np.sum(da * da)) / n
+    covariance = db.T @ da / n
+    u, singular, vt = np.linalg.svd(covariance)
+    if singular[1] <= 1e-12 * max(singular[0], 1e-300):
+        raise ValidationError(
+            "Control points are collinear; the rotation is undetermined. Mark "
+            "points that span both directions."
+        )
+    sign = np.diag([1.0, np.sign(np.linalg.det(u @ vt)) or 1.0])
+    rotation = u @ sign @ vt
+    scale = float(np.trace(np.diag(singular) @ sign) / var_a) if allow_scale else 1.0
+    translation = cb - scale * rotation @ ca
+    residual = b - (scale * a @ rotation.T + translation)
+    residuals = np.sqrt(np.sum(residual * residual, axis=1))
+    rms = float(np.sqrt(np.mean(residuals**2)))
+    sigma = 1.4826 * float(np.median(residuals))
+    outliers = (residuals > outlier_k * sigma) & (residuals > outlier_floor_um)
+    # rotation in (y, x) coordinates: angle measured counter-clockwise in (x, y)
+    angle = float(math.atan2(rotation[0, 1], rotation[1, 1]))
+    fit = ControlPointFit(
+        rotation=rotation,
+        angle_rad=angle,
+        scale=scale,
+        translation_um=(float(translation[0]), float(translation[1])),
+        rms_um=rms,
+        residuals_um=residuals,
+        outliers=outliers,
+        n_points=n,
+    )
+    if max_rms_um is not None and rms > max_rms_um:
+        listed = ", ".join(str(i) for i in np.flatnonzero(outliers)) or "none"
+        raise ValidationError(
+            f"Control point RMS {rms:.4g} µm exceeds the limit {max_rms_um} µm "
+            f"(outlier points: {listed}). Check the point pairs, remove wrong "
+            f"ones and fit again, or keep the automatic registration."
+        )
+    return fit
+
+
+def registration_from_control_points(
+    fit: ControlPointFit, at_um=None
+) -> TileRegistration:
+    """Replace an image registration by the control-point fit (on request).
+
+    ``fit`` maps the moving product's reported positions (set a) onto the
+    reference (true) positions (set b), so its shift at ``at_um`` (default
+    ``(0, 0)``; pass the tile centre for a rotated fit) is the correction
+    "true minus reported" of :class:`TileRegistration`. A rotation or scale
+    is not represented in a :class:`TileRegistration`; it is reported in
+    ``reason`` when it is not negligible.
+    """
+    point = (0.0, 0.0) if at_um is None else at_um
+    shift = fit.shift_at(point)
+    reason = None
+    if abs(fit.angle_rad) > 1e-6 or abs(fit.scale - 1.0) > 1e-9:
+        reason = (
+            f"control points: rotation {math.degrees(fit.angle_rad):.4f} deg, "
+            f"scale {fit.scale:.6f} not applied (shift only)"
+        )
+    return TileRegistration(
+        shift_um=shift,
+        confidence=1.0,
+        method="control_points",
+        flagged=False,
+        reason=reason,
+        overlap_px=(0, 0),
+        measured_shift_um=shift,
+    )
+
+
+def check_registration(
+    registration: TileRegistration,
+    fit: ControlPointFit,
+    *,
+    tolerance_um: float,
+    at_um=None,
+) -> tuple[bool, tuple[float, float]]:
+    """Compare an automatic registration with the control-point fit.
+
+    Returns ``(ok, difference_um)`` with ``difference_um`` = registration
+    shift minus control-point shift at ``at_um`` (default ``(0, 0)``) as
+    ``(y, x)``; ``ok`` is True when its length is within ``tolerance_um``
+    (no default until M7).
+    """
+    expected = fit.shift_at((0.0, 0.0) if at_um is None else at_um)
+    difference = (
+        float(registration.shift_um[0] - expected[0]),
+        float(registration.shift_um[1] - expected[1]),
+    )
+    return math.hypot(*difference) <= tolerance_um, difference

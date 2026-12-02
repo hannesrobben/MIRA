@@ -119,17 +119,6 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
 
 ### Phase 2 — Registration
 
-- [ ] MI-23: Control-point registration with residual QC as check and fallback (review of 2026-12-02, P5) [phase: 2]
-  - Priority: medium
-  - Size: M
-  - Depends on: MI-22
-  - Done when: `register.fit_control_points(points_a_um, points_b_um)` fits a rigid transform (Kabsch, optional
-    uniform scale, mirror excluded) and returns the RMS residual, the residual per point and the outliers (rule
-    configurable, default documented); it raises an error that names the next action when fewer than three point
-    pairs are given or the RMS exceeds the limit; the automatic registration stays the first step, control points
-    check it or replace it on request; synthetic tests with known transform and noise; template: Albameasure
-    `phase_comparison` / `rigid_fit`, Deggsign `automatic_alignment` (`Code/Output_Software/60_Physik_Vergleich.md` P5).
-
 ### Phase 3 — Speckle fusion
 
 ### Phase 4 — Stitching
@@ -329,7 +318,8 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 
 ## Done
-<!-- Claude Code adds: - [x] MI-<n>: title — YYYY-MM-DD — 1–2 sentences on what changed — commits: `<sha>`, … -->
+<!-- Claude Code adds: - [x] MI-23: Control-point registration with residual QC — 2026-12-02 — `register.fit_control_points` (Kabsch, optional uniform scale, no mirror; RMS, residual per point, outliers by 3 x robust sigma and ≥ 0.01 µm) with errors that name the next action (< 3 pairs, RMS above `max_rms_um`, collinear, NaN); `check_registration` / `registration_from_control_points` keep the automatic registration first; 12 synthetic tests — commits: `eb0867c`.
+- [x] MI-<n>: title — YYYY-MM-DD — 1–2 sentences on what changed — commits: `<sha>`, … -->
 - [x] MI-62: Offline use on experiment files — 2026-11-26 — `mira.experiment`: tiles and layers from nanofactorysystem `experiment.h5` (schema 1.3), offline fusion / stitching of a stored group through the service plug-in path (`rebuild_layer`, stored `GroupSpec`), tiles from raw frames of the file or the DHMConnect archive (`tile_from_raw` with OffAxisHolo, end-to-end test), comparison (`evaluate_group`), results under `/analysis` through nanofactorysystem's `ExperimentFile.save_result` (`save_report`, `save_layer_product`) — commits: `b6d014d`.
 - [x] MI-60: Plug-in for the DHM service (G5-new) — 2026-11-19 — `mira.plugins.dhmconnect`: `open_group(GroupSpec, params)` → `GroupSession.add_tile` (product or `ProductSet` message, idempotent) → `close()` / `close_message()` → `LayerProduct` 1.0 (validated with the DHMConnect schema); fusion vs stitching from the footprint; M7 thresholds required from the parameter set; per-tile timings — commits: `b4926bb`, `2e21736`, `a2ea648`.
 - [x] MI-42: Size limits — 2026-11-19 — mosaic state in complex64 / float32 throughout; `mira.mosaic.mosaic_memory_bytes` documents state and peak memory from coefficients measured with `tracemalloc` (300 µm at 63x ≈ 250 MB state, 520 MB peak); tested for 3 × 3 and 4 × 4 rasters — commits: `f6a93fb`.
