@@ -146,6 +146,20 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
 
 ### Phase 6 — Integration
 
+- [ ] MI-96: Import `ExperimentFile` from the installed nanofactorysystem package (nanofactorysystem T188) [phase: 6]
+  - Priority: medium
+  - Size: S
+  - Depends on: nanofactorysystem T188 (done 2026-12-02 on its branch `main_HR`)
+  - Background: `ExperimentFile` and `unpack_experiment` moved from nanofactorysystem's
+    `analysis/experiment_analysis` into the installed package: `from nanofactorysystem.storage import
+    ExperimentFile, unpack_experiment` (modules `nanofactorysystem.storage.experiment_file`, `.unpack`,
+    `.convert`). The old `experiment_analysis` names still work as aliases, so nothing breaks now.
+    `mira.experiment` (`_experiment_file`, around line 318) still imports `from experiment_analysis import
+    ExperimentFile` and needs `analysis/` on `sys.path`.
+  - Done when: `mira.experiment` imports from `nanofactorysystem.storage` (fallback to `experiment_analysis` only
+    if the maintainer wants old nanofactorysystem versions supported), the error message names the new import
+    path, and `tests/test_experiment_file.py` (the test that hides `experiment_analysis`) is adapted.
+
 - [ ] MI-61: GPU kernels [phase: 6]
   - Priority: low
   - Size: M
