@@ -107,3 +107,82 @@ def test_report_round_trip():
     again = DeviationReport.from_message(header, buffers)
     assert again.to_message()[0] == header
     np.testing.assert_array_equal(again.deviation, report.deviation)
+
+
+# --------------------------------------------------- wrapped phase (MI-54)
+def test_circular_stats_match_scipy():
+    scipy_stats = pytest.importorskip("scipy.stats")
+    from mira.deviation import circular_stats
+
+    rng = np.random.default_rng(11)
+    values = np.pi - 0.2 + rng.normal(0, 0.3, 500)  # straddles +-pi
+    out = circular_stats(values)
+    mean = scipy_stats.circmean(values, high=np.pi, low=-np.pi)
+    std = scipy_stats.circstd(values, high=np.pi, low=-np.pi)
+    assert out["circular_mean_rad"] == pytest.approx(
+        float(np.angle(np.exp(1j * mean))), abs=1e-12
+    )
+    assert out["circular_std_rad"] == pytest.approx(std, rel=1e-12)
+    assert circular_stats([]) == {"circular_mean_rad": None, "circular_std_rad": None}
+
+
+def test_wrap_rad_range():
+    from mira.deviation import wrap_rad
+
+    wrapped = wrap_rad([-np.pi, np.pi, 3 * np.pi, -3.5, 0.1])
+    assert np.all(wrapped > -np.pi) and np.all(wrapped <= np.pi)
+    np.testing.assert_allclose(wrapped, [np.pi, np.pi, np.pi, 2 * np.pi - 3.5, 0.1])
+
+
+def _wrapped_product(height_map_um, piston, noise=0.0, seed=0):
+    product = _product(height_map_um, piston=piston, noise=noise, seed=seed)
+    return LayerProduct(phase_rad=np.angle(np.exp(1j * product.phase_rad)),
+                        intensity_rel=product.intensity_rel, grid=product.grid,
+                        valid=product.valid, tiles=(), z_um=0.0, propagation_index=1.508,
+                        wavelength_um=0.674994, product_id="lp")
+
+
+def test_wrapped_phase_uses_circular_differences():
+    # piston near pi: the wrapped measurement jumps between +pi and -pi
+    piston, noise = 3.1, 0.02
+    plain = compare(_wrapped_product(_truth(), piston, noise), _target(), optics=OPTICS)
+    report = compare(_wrapped_product(_truth(), piston, noise), _target(), optics=OPTICS,
+                     wrapped_phase=True)
+    assert report.domain == "phase"
+    assert report.stats["levelling"]["offset"] == pytest.approx(piston, abs=0.005)
+    assert np.nanmax(np.abs(report.deviation)) <= np.pi
+    # circular: rmse is the noise; plain differences see the 2 pi jumps
+    assert report.stats["rmse"] == pytest.approx(noise, rel=0.1)
+    assert report.stats["circular_std_rad"] == pytest.approx(noise, rel=0.1)
+    assert abs(report.stats["circular_mean_rad"]) < 0.005
+    assert plain.stats["rmse"] > 1.0
+    for block in report.stats["segments"].values():
+        assert "circular_std_rad" in block
+    assert "circular_std_rad" not in plain.stats
+
+
+def test_unwrapped_input_gives_unchanged_results():
+    product = _product(_truth(1.5), piston=0.7, noise=0.01)
+    a = compare(product, _target(), optics=OPTICS, sigma=0.01)
+    b = compare(product, _target(), optics=OPTICS, sigma=0.01, wrapped_phase=False)
+    assert a.stats == b.stats
+    np.testing.assert_array_equal(a.deviation, b.deviation)
+    # small deviations: the circular comparison agrees with the plain one
+    c = compare(product, _target(), optics=OPTICS, sigma=0.01, wrapped_phase=True)
+    np.testing.assert_allclose(c.deviation, a.deviation, atol=1e-3, equal_nan=True)
+
+
+def test_wrapped_phase_refuses_the_height_domain():
+    with pytest.raises(ValidationError, match="phase domain"):
+        compare(_product(_truth()), _target(), optics=OPTICS, domain="height",
+                wrapped_phase=True)
+    with pytest.raises(ValidationError, match="optics"):
+        compare(_product(_truth()), _target(), optics=None, wrapped_phase=True)
+
+
+def test_wrapped_report_round_trip():
+    report = compare(_wrapped_product(_truth(), 3.1, 0.02), _target(), optics=OPTICS,
+                     wrapped_phase=True)
+    header, buffers = report.to_message()
+    back = DeviationReport.from_message(header, buffers)
+    assert back.stats["circular_std_rad"] == report.stats["circular_std_rad"]
