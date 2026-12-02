@@ -454,3 +454,21 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** `.venv` (Python 3.12): `python -m pytest` 242 passed, 4 skipped, 1 xfailed (MI-79); the raw end-to-end test with OffAxisHolo installed: 2 passed; black clean.
 - **Commits:** `b6d014d` feat(experiment): offline fusion, stitching and comparison on experiment.h5 [MI-62]; this docs(todo) commit.
 - **Follow-ups:** the writing path was tested with a fake `ExperimentFile`; a run against the real access layer needs nanofactorysystem's `analysis/` on the path (done there when T90 stores reports). Targets in the file come with T89. Part of the cross-repository work package AP4 (planning 2026-11-26) with nanofactorysystem T83 / T79, DHMConnect DL-B7 and OffAxisHolo K12.
+
+### 2026-12-02 13:09 CET — [GUI-E1–E11] Todos from the review of the colleague's GUI software
+- **Status:** done
+- **Changes:**
+  - `TODO.md`: Source: review of the colleague's GUI software (`Datentransfer/Software`) with the maintainer, results and decisions GUI-E1–E11 in `Code/Output_Software/` (files 40, 60, 70, 80). New MI-12 (coordinate frames and the `sample` mirror, GUI-E11), MI-23 (control-point registration with residual QC), MI-54 (circular statistics), MI-85 (`mira.surface` with ISO 16610-61 / ISO 25178-2), MI-86 (formula audit); new phase G with MI-90–MI-95 (`mira.gui`, GUI-E3); number block 9x GUI; phase-plan rows and suggested order; decided row GUI-E1–E11.
+  - `WORKLOG.md`: this entry.
+- **Tests:** none (todo files only, no code changed).
+- **Commits:** this docs(todo) commit on branch `docs/gui-review-todos` (not merged, not pushed).
+- **Follow-ups:** MI-90 waits for OffAxisHolo L0, MI-12 for nanofactorysystem T183.
+
+### 2026-12-02 14:16 CET — [MI-12] Axis rule: MI-12 waits for a decision
+- **Status:** done
+- **Changes:**
+  - `TODO.md`: MI-12 waits for the T183 document and an explicit decision of the maintainer; existing product geometry stays unchanged; decided row GUI-E11 amended.
+  - `WORKLOG.md`: this entry.
+- **Tests:** none (todo files only).
+- **Commits:** this docs(todo) commit on branch `docs/gui-review-todos`.
+- **Follow-ups:** none.

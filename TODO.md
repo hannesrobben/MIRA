@@ -4,7 +4,7 @@
 Format rules (for humans and Claude):
 - ID: MI-<number>, never reused. Follow-ups reference their origin: "(follow-up of MI-20)" or
   "(found during MI-20)". Number blocks: 0x baseline, 1x products and geometry, 2x registration,
-  3x fusion, 4x stitching, 5x comparison, 6x integration, 7x analysis backlog.
+  3x fusion, 4x stitching, 5x comparison, 6x integration, 7x–8x analysis backlog, 9x GUI (GUI-E3).
 - Phase: every open todo carries "[phase: <n>]" (see "Phase plan").
 - Priority: high | medium | low
 - Size: S (hours) | M (about a day) | L (several days)
@@ -28,18 +28,21 @@ The existing publication analysis keeps its results and becomes tested (MI-04).
 | Phase | Topic | Todos | Gate before the dependent todos start |
 |---|---|---|---|
 | 0 | Baseline: clean working state, packaging, tests, import hygiene | MI-01, MI-08 (done), MI-02, MI-04, MI-07 | MI-04 regression exists before non-trivial refactoring |
-| 1 | Products and geometry | MI-10, MI-11 | DHMConnect DL-A3 for the final message schema |
-| 2 | Registration | MI-22, MI-20, MI-21 | – |
+| 1 | Products and geometry | MI-10, MI-11, MI-12 | DHMConnect DL-A3 for the final message schema; MI-12 needs nanofactorysystem T183 |
+| 2 | Registration | MI-22, MI-20, MI-21, MI-23 | – |
 | 3 | Speckle fusion | MI-30, MI-31 | – (M3, M4 decided 2026-11-18) |
 | 4 | Stitching | MI-40, MI-41, MI-42 | – (G10 SA6 decided 2026-11-18) |
-| 5 | Target comparison | MI-50, MI-51, MI-52, MI-53 | – (M5, M6 decided); thresholds wait for M7 |
+| 5 | Target comparison | MI-50, MI-51, MI-52, MI-53, MI-54 | – (M5, M6 decided); thresholds wait for M7 |
 | 6 | Integration | MI-60, MI-62, MI-61 | MI-61 only after profiling (after V1.0) |
-| A | Analysis backlog of the DOE session (publication work) | MI-70 … MI-82 | MI-04 for MI-79 (M11) and MI-82 |
+| A | Analysis backlog of the DOE session (publication work) and surface metrology | MI-70 … MI-86 | MI-04 for MI-79 (M11), MI-82 and MI-86 |
+| G | GUI (`mira.gui` views + small program `mira-gui`, GUI-E3) | MI-90 … MI-95 | MI-90 approved by the maintainer; OffAxisHolo L10 (`nfqt`) |
 
 Suggested order: MI-07 → MI-04 → MI-10 → MI-22 → MI-50, MI-51, MI-52, MI-53 (needed first, for the
 operating modes `monitor` and `shadow` of nanofactorysystem) → MI-11, MI-20, MI-21 → MI-30, MI-31 →
 MI-40, MI-41, MI-42 → MI-60, MI-62 → MI-61 after V1.0. Phase A runs whenever the maintainer needs it for a
 paper; MI-76 (ICC check, done) before any ICC number is published.
+Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Code/Output_Software/` files 22, 40, 60,
+80): MI-90 → MI-91 → MI-92 (needs MI-23) and MI-93 (needs MI-54) first, MI-94 after MI-85.
 
 ### Working rules for Claude Code (in addition to CLAUDE.md)
 1. Follow the suggested order; take the first open todo whose dependencies are done. Phase A todos only
@@ -77,6 +80,7 @@ paper; MI-76 (ICC check, done) before any ICC number is published.
 | G5-new / N3 | 2026-11-18 | MIRA runs as a plug-in on the DHM-PC (registration, fusion, stitching, unwrapping per tile, detection, levelling; SA5) and on the Work-PC (`evaluate_layer`, G6; offline analysis). |
 | G10 SA6 | 2026-11-18 | Stitching algorithm of the maintainer (MI-40). |
 | MI-04 | 2026-11-18 | No DOE3 test suite exists → a **new baseline** from the publication scripts on stored data (MI-04). |
+| GUI-E1–E11 | 2026-12-02 | GUI decisions after the review of the colleague's GUI software (`Code/Output_Software/40_Offene_Entscheidungen.md`): MIRA gets embeddable views plus a small standalone program, Registration Inspector and Deviation Viewer first (E3 → MI-90 … MI-95); shared Qt blocks in the own repository `nfqt` (E1); embedded in the nanofactorysystem system GUI, nothing is computed on the Work-PC except `evaluate_layer` (G6) — further computation for the views runs in the DHM service (E2); UI metadata via `field(metadata=…)` (E4); English UI with `tr()` (E9); uv by default, EXE only for a hardware-free viewer (E8); the colleague allowed reuse of his code as template for version 0, never a 1:1 copy (E10); E11: a system-wide coordinate convention is only documented and checked (nanofactorysystem T183, F44); display axes are not taken into account for now and nothing fundamental is changed (maintainer, 2026-12-02; MI-12 waits for a decision). |
 
 ## Open
 
@@ -100,13 +104,45 @@ paper; MI-76 (ICC check, done) before any ICC number is published.
 
 ### Phase 1 — Products and geometry
 
+- [ ] MI-12: Coordinate frames and the `sample` mirror in products and comparisons (GUI-E11) [phase: 1]
+  - Priority: medium
+  - Size: M
+  - Depends on: nanofactorysystem T183 (approved document) and an explicit decision of the maintainer
+  - Axis rule (maintainer, 2026-12-02): display axes are not taken into account for now and nothing fundamental is
+    changed; existing product geometry, `apply_affine_transform` and the publication results stay as they are. This
+    todo starts only when the maintainer decides a convention after the checks of nanofactorysystem T183 / F44.
+  - Done when: `TileProduct` / `LayerProduct` and `DeviationReport` state their frame (`stage`, `experiment` or
+    `sample`) and the version of the frame definition; one function converts between `experiment` and `sample`
+    frame (mirror flag from the drop direction) through `apply_affine_transform`; a comparison of a DHM product with
+    an SEM / confocal measurement uses the `sample` frame; a test with an asymmetric synthetic pattern printed with
+    the drop DOWN shows the mirror.
+
 ### Phase 2 — Registration
+
+- [ ] MI-23: Control-point registration with residual QC as check and fallback (review of 2026-12-02, P5) [phase: 2]
+  - Priority: medium
+  - Size: M
+  - Depends on: MI-22
+  - Done when: `register.fit_control_points(points_a_um, points_b_um)` fits a rigid transform (Kabsch, optional
+    uniform scale, mirror excluded) and returns the RMS residual, the residual per point and the outliers (rule
+    configurable, default documented); it raises an error that names the next action when fewer than three point
+    pairs are given or the RMS exceeds the limit; the automatic registration stays the first step, control points
+    check it or replace it on request; synthetic tests with known transform and noise; template: Albameasure
+    `phase_comparison` / `rigid_fit`, Deggsign `automatic_alignment` (`Code/Output_Software/60_Physik_Vergleich.md` P5).
 
 ### Phase 3 — Speckle fusion
 
 ### Phase 4 — Stitching
 
 ### Phase 5 — Target comparison
+
+- [ ] MI-54: Circular statistics for wrapped-phase comparisons (review of 2026-12-02, P5) [phase: 5]
+  - Priority: low
+  - Size: S
+  - Depends on: MI-52
+  - Done when: for wrapped-phase inputs the comparison uses circular differences (wrapped to (−π, π]) and reports
+    circular mean and circular standard deviation, checked against `scipy.stats.circmean` / `circstd`; unwrapped
+    inputs give unchanged results.
 
 ### Phase 6 — Integration
 
@@ -195,6 +231,82 @@ paper; MI-76 (ICC check, done) before any ICC number is published.
   - Done when: `processing/detection.clean_structure_mask` calls scikit-image without the `FutureWarning`
     (`min_size` → `max_size`, which removes objects smaller than **or equal to** the value, so pass
     `min_size - 1`); the MI-04 regression shows unchanged numbers.
+
+- [ ] MI-85: Surface metrology `mira.surface` (ISO 16610-61, ISO 25178-2) (D12 of the review of 2026-12-02, P6) [phase: A]
+  - Priority: medium
+  - Size: L
+  - Depends on: –
+  - Background: the colleague's ConfocalStudio separates waviness and roughness with a hard FFT band split. That is
+    not the Gaussian areal filter of ISO 16610-61, so its numbers are not comparable with commercial instruments.
+    Worth taking over from it: Laplace hole filling, form fit, PSD normalisation, a circular ROI instead of the largest
+    rectangle.
+  - Done when: form removal (plane, sphere, polynomial), the ISO 16610-61 Gaussian filter (S and L filter with the
+    nesting index in µm, edge handling documented), Laplace hole filling with a mask of filled pixels, the areal
+    parameters Sa, Sq, Sz, Ssk, Sku (ISO 25178-2) and an areal PSD with documented normalisation (Parseval check);
+    each checked against a reference implementation or analytic test surfaces; `import mira` stays free of
+    matplotlib and OpenCV.
+
+- [ ] MI-86: Formula audit for the publication regression (review of 2026-12-02) [phase: A]
+  - Priority: low
+  - Size: S
+  - Depends on: MI-04
+  - Done when: `docs/FORMULA_AUDIT.md` lists every formula of the publication analysis with its equation, code
+    location and the test that checks it (pattern: Deggsign `audit_formulas.py`); a test fails when a listed code
+    location disappears.
+
+### Phase G — GUI (`mira.gui`, extra `[gui]`, entry point `mira-gui`; GUI-E3)
+
+The colleague allowed reuse of his code: Albameasure `phase_comparison_panel`, ConfocalStudio `gui` /
+`spectrum_window` and Deggsign's formula audit are templates for version 0 (mapping in
+`Code/Output_Software/80_Optimum_und_V0_Plan.md` §2.3), adapted by the rules of `70_Programmierung_Design.md` §3 and
+never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mira` never imports Qt.
+
+- [ ] MI-90: Design `mira.gui` (GUI-E3) [phase: G]
+  - Priority: medium
+  - Size: S
+  - Depends on: OffAxisHolo L0
+  - Done when: `docs/gui/DESIGN.md` covers the embeddable views (Registration Inspector, Deviation Viewer, later
+    Surface and Statistics) and the small standalone program `mira-gui`; data sources (files, `experiment.h5` through
+    `ExperimentFile`, remote through DHMConnect when embedded on the Work-PC, GUI-E2); the `nfqt` blocks; the
+    templates of the colleague and what is changed; the maintainer has approved it (`Status: approved <date>`).
+
+- [ ] MI-91: Package skeleton `mira.gui` [phase: G]
+  - Priority: medium
+  - Size: S
+  - Depends on: MI-90, OffAxisHolo L10 (`nfqt`)
+  - Done when: extra `[gui]`, entry point `mira-gui` with main window, file open and log dock; an import-hygiene test
+    shows that `import mira` loads no Qt; smoke tests with `pytest-qt` offscreen, skipped without the extra.
+
+- [ ] MI-92: Registration Inspector [phase: G]
+  - Priority: medium
+  - Size: M
+  - Depends on: MI-91, MI-23
+  - Template: Albameasure `phase_comparison_panel`.
+  - Done when: A / B overlay with blend and difference, the automatic registration result, control-point pairs set
+    by click with residual vectors, RMS and outliers visible; manual fallback; export of the transform with metadata
+    (`method`, `limitations`).
+
+- [ ] MI-93: Deviation Viewer [phase: G]
+  - Priority: medium
+  - Size: M
+  - Depends on: MI-91, MI-52, MI-54
+  - Done when: deviation map with ±k·σ classes in colour, coverage, histogram and the per-segment table of a
+    `DeviationReport`, linked with target and measurement views; export.
+
+- [ ] MI-94: Surface panel [phase: G]
+  - Priority: low
+  - Size: M
+  - Depends on: MI-91, MI-85
+  - Template: ConfocalStudio `gui`, `spectrum_window` (without its hard band split).
+  - Done when: mask and circular ROI, hole filling, form fit, filter cut-offs and parameters, PSD with movable limits
+    that cannot cross; export.
+
+- [ ] MI-95: Optional EXE of `mira-gui` (GUI-E8) [phase: G]
+  - Priority: low
+  - Size: S
+  - Depends on: MI-91
+  - Done when: a PyInstaller build of the viewer (files only, no hardware) is documented with a test protocol and the
+    SHA-256 of the build; the uv environment stays the standard.
 
 ## In Progress
 <!-- Claude Code moves a todo here when starting work. -->
