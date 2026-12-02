@@ -125,14 +125,6 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
 
 ### Phase 5 — Target comparison
 
-- [ ] MI-54: Circular statistics for wrapped-phase comparisons (review of 2026-12-02, P5) [phase: 5]
-  - Priority: low
-  - Size: S
-  - Depends on: MI-52
-  - Done when: for wrapped-phase inputs the comparison uses circular differences (wrapped to (−π, π]) and reports
-    circular mean and circular standard deviation, checked against `scipy.stats.circmean` / `circstd`; unwrapped
-    inputs give unchanged results.
-
 ### Phase 6 — Integration
 
 - [ ] MI-96: Import `ExperimentFile` from the installed nanofactorysystem package (nanofactorysystem T188) [phase: 6]
@@ -319,6 +311,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 
 ## Done
 <!-- Claude Code adds: - [x] MI-<n>: title — YYYY-MM-DD — 1–2 sentences on what changed — commits: `<sha>`, … -->
+- [x] MI-54: Circular statistics for wrapped-phase comparisons — 2026-12-02 — `compare(..., wrapped_phase=True)` wraps differences to (−π, π], levels with the circular mean and adds `circular_mean_rad` / `circular_std_rad` to every statistics block; `circular_stats` matches `scipy.stats.circmean` / `circstd`; unwrapped inputs give unchanged reports — commits: `762bcf2`.
 - [x] MI-23: Control-point registration with residual QC — 2026-12-02 — `register.fit_control_points` (Kabsch, optional uniform scale, no mirror; RMS, residual per point, outliers by 3 x robust sigma and ≥ 0.01 µm) with errors that name the next action (< 3 pairs, RMS above `max_rms_um`, collinear, NaN); `check_registration` / `registration_from_control_points` keep the automatic registration first; 12 synthetic tests — commits: `eb0867c`.
 - [x] MI-62: Offline use on experiment files — 2026-11-26 — `mira.experiment`: tiles and layers from nanofactorysystem `experiment.h5` (schema 1.3), offline fusion / stitching of a stored group through the service plug-in path (`rebuild_layer`, stored `GroupSpec`), tiles from raw frames of the file or the DHMConnect archive (`tile_from_raw` with OffAxisHolo, end-to-end test), comparison (`evaluate_group`), results under `/analysis` through nanofactorysystem's `ExperimentFile.save_result` (`save_report`, `save_layer_product`) — commits: `b6d014d`.
 - [x] MI-60: Plug-in for the DHM service (G5-new) — 2026-11-19 — `mira.plugins.dhmconnect`: `open_group(GroupSpec, params)` → `GroupSession.add_tile` (product or `ProductSet` message, idempotent) → `close()` / `close_message()` → `LayerProduct` 1.0 (validated with the DHMConnect schema); fusion vs stitching from the footprint; M7 thresholds required from the parameter set; per-tile timings — commits: `b4926bb`, `2e21736`, `a2ea648`.
