@@ -482,3 +482,13 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** `python -m pytest` (Python 3.14 venv): 196 passed, 62 skipped, 1 xfailed (before: 184 passed); black clean.
 - **Commits:** `eb0867c` feat(registration): add control-point fit with residual QC [MI-23], plus this docs(todo) commit on `feat/mi-23-control-points`.
 - **Follow-ups:** the defaults of the outlier rule (3.0, 0.01 µm) and the RMS limit are to be checked with real control points (M7); the GUI (MI-90 ff.) provides the point picking. Integration note: mark 4–6 features on two overlapping tiles and compare `check_registration` with the phase-correlation result.
+
+### 2026-12-02 20:27 CET — [MI-54] Circular statistics for wrapped-phase comparisons
+- **Status:** done
+- **Changes:**
+  - `src/mira/deviation.py`: `wrap_rad`, `circular_stats`, `compare(wrapped_phase=)` (wrapped differences, circular-mean levelling, circular keys in every statistics block; refuses the height domain).
+  - `tests/test_deviation.py`: 6 new tests (scipy reference, wrap range, wrapped vs plain comparison with a piston near π, unchanged default, refusals, message round trip).
+  - `TODO.md`: MI-54 to Done. `WORKLOG.md`: this entry.
+- **Tests:** `python -m pytest` (Python 3.14 venv): 202 passed, 62 skipped, 1 xfailed; scipy reference check included.
+- **Commits:** `762bcf2` feat(comparison): circular statistics for wrapped-phase comparisons [MI-54], plus this docs(todo) commit on `feat/mi-54-circular-stats`.
+- **Follow-ups:** the DeviationReport contract (DHMConnect) lists no circular keys; they travel as extra `stats` keys. If nanofactorysystem should read them, add them to the contract there. The ±k·sigma classification on wrapped deviations still uses the plain `sigma` argument.

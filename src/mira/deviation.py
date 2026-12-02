@@ -41,7 +41,13 @@ from .products import (
 from .targets import LayerTarget, TargetOnGrid, resample_target
 from .utils.exceptions import ValidationError
 
-__all__ = ["DEVIATION_REPORT_SCHEMA_VERSION", "DeviationReport", "compare"]
+__all__ = [
+    "DEVIATION_REPORT_SCHEMA_VERSION",
+    "DeviationReport",
+    "compare",
+    "circular_stats",
+    "wrap_rad",
+]
 
 DEVIATION_REPORT_SCHEMA_VERSION = "1.0"
 _DEVIATION_BUFFER = {"height": "deviation_um", "phase": "deviation_rad"}
@@ -166,17 +172,48 @@ class DeviationReport:
                    grid=Grid.from_dict(header["grid"]), extra=extra, **known)
 
 
-def _stats(values: np.ndarray) -> dict:
+def wrap_rad(values) -> np.ndarray:
+    """Wrap angles in rad to (-pi, pi]."""
+    v = np.asarray(values, dtype=np.float64)
+    w = np.angle(np.exp(1j * v))
+    return np.where(w == -np.pi, np.pi, w)
+
+
+def circular_stats(values_rad) -> dict:
+    """Circular mean and circular standard deviation of angles in rad (MI-54).
+
+    ``circular_mean_rad`` = arg(mean(exp(i x))) in (-pi, pi],
+    ``circular_std_rad`` = sqrt(-2 ln R) with R = |mean(exp(i x))|, as
+    ``scipy.stats.circmean`` / ``circstd`` with ``low=-pi, high=pi``.
+    Empty input gives None for both.
+    """
+    v = np.asarray(values_rad, dtype=np.float64).ravel()
+    if v.size == 0:
+        return {"circular_mean_rad": None, "circular_std_rad": None}
+    resultant = np.mean(np.exp(1j * v))
+    length = min(float(np.abs(resultant)), 1.0)
+    std = math.sqrt(-2.0 * math.log(length)) if length > 0 else math.inf
+    return {
+        "circular_mean_rad": float(wrap_rad(np.angle(resultant))),
+        "circular_std_rad": float(std),
+    }
+
+
+def _stats(values: np.ndarray, circular: bool = False) -> dict:
     n = int(values.size)
     if n == 0:
-        return {"rmse": None, "mae": None, "sigma": None, "mean": None, "n_valid": 0}
-    return {
-        "rmse": float(np.sqrt(np.mean(values**2))),
-        "mae": float(np.mean(np.abs(values))),
-        "sigma": float(np.std(values)),
-        "mean": float(np.mean(values)),
-        "n_valid": n,
-    }
+        out = {"rmse": None, "mae": None, "sigma": None, "mean": None, "n_valid": 0}
+    else:
+        out = {
+            "rmse": float(np.sqrt(np.mean(values**2))),
+            "mae": float(np.mean(np.abs(values))),
+            "sigma": float(np.std(values)),
+            "mean": float(np.mean(values)),
+            "n_valid": n,
+        }
+    if circular:
+        out.update(circular_stats(values))
+    return out
 
 
 def compare(
@@ -192,6 +229,7 @@ def compare(
     registration: Mapping[str, Any] | None = None,
     report_id: str = "deviation",
     min_coverage: float = 0.9,
+    wrapped_phase: bool = False,
 ) -> DeviationReport:
     """Compare a layer product with its target.
 
@@ -225,6 +263,12 @@ def compare(
     min_coverage : float, optional
         Share of the target structure that must be valid in the product for
         ``stats["validity"]["coverage_ok"]``.
+    wrapped_phase : bool, optional
+        The product phase is wrapped (MI-54). The comparison then runs in the
+        phase domain only: differences are wrapped to (-pi, pi], the levelling
+        offset is the circular mean of the reference pixels, and every
+        statistics block also holds ``circular_mean_rad`` and
+        ``circular_std_rad``. Default False (unwrapped input, unchanged).
 
     Returns
     -------
@@ -243,6 +287,18 @@ def compare(
         raise ValidationError("target must be a LayerTarget or a TargetOnGrid.")
     if target_on.grid != product.grid:
         raise ValidationError("The target was transferred onto a different grid.")
+    if wrapped_phase:
+        if domain not in (None, "phase"):
+            raise ValidationError(
+                "A wrapped phase can only be compared in the phase domain; unwrap "
+                "it first or use domain='phase'."
+            )
+        if target_on.domain != "phase" and optics is None:
+            raise ValidationError(
+                "A wrapped phase needs the target in phase: pass optics to convert "
+                "the height target."
+            )
+        domain = "phase"
     chosen = choose_domain(target_on.domain, optics_known=optics is not None, fixed=domain)
 
     measured = to_domain(np.asarray(product.phase_rad, dtype=np.float64), "phase", chosen, optics)
@@ -254,36 +310,47 @@ def compare(
         & np.isfinite(expected)
     )
     raw = measured - expected
+    if wrapped_phase:
+        raw = wrap_rad(raw)
+
+    def centre(values):
+        if wrapped_phase:
+            return circular_stats(values)["circular_mean_rad"]
+        return float(np.median(values))
+
     substrate = valid & target_on.substrate
     if substrate.any():
-        offset = float(np.median(raw[substrate]))
+        offset = centre(raw[substrate])
         level_ref = "substrate"
     elif valid.any():
-        offset = float(np.median(raw[valid]))
+        offset = centre(raw[valid])
         level_ref = "all_valid"
         warnings.append("no valid substrate pixels: levelled on all valid pixels")
     else:
         offset = 0.0
         level_ref = "none"
         warnings.append("no valid pixels")
-    deviation = np.where(valid, raw - offset, np.nan)
+    levelled = raw - offset
+    if wrapped_phase:
+        levelled = wrap_rad(levelled)
+    deviation = np.where(valid, levelled, np.nan)
 
-    stats = _stats(deviation[valid])
+    stats = _stats(deviation[valid], wrapped_phase)
     stats["valid_fraction"] = float(valid.mean())
     stats["levelling"] = {"offset": offset, "reference": level_ref}
 
     structure = valid & target_on.mask
     if segments is None:
         stats["segments"] = {
-            "structure": _stats(deviation[structure]),
-            "substrate": _stats(deviation[substrate]),
+            "structure": _stats(deviation[structure], wrapped_phase),
+            "substrate": _stats(deviation[substrate], wrapped_phase),
         }
     else:
         labels = np.asarray(segments)
         if labels.shape != product.grid.shape:
             raise ValidationError("segments must have the shape of the product grid.")
         stats["segments"] = {
-            str(int(label)): _stats(deviation[valid & (labels == label)])
+            str(int(label)): _stats(deviation[valid & (labels == label)], wrapped_phase)
             for label in np.unique(labels) if label != 0
         }
 
