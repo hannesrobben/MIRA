@@ -463,3 +463,12 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** none (todo files only, no code changed).
 - **Commits:** this docs(todo) commit on branch `docs/gui-review-todos` (not merged, not pushed).
 - **Follow-ups:** MI-90 waits for OffAxisHolo L0, MI-12 for nanofactorysystem T183.
+
+### 2026-12-02 14:16 CET — [MI-12] Axis rule: MI-12 waits for a decision
+- **Status:** done
+- **Changes:**
+  - `TODO.md`: MI-12 waits for the T183 document and an explicit decision of the maintainer; existing product geometry stays unchanged; decided row GUI-E11 amended.
+  - `WORKLOG.md`: this entry.
+- **Tests:** none (todo files only).
+- **Commits:** this docs(todo) commit on branch `docs/gui-review-todos`.
+- **Follow-ups:** none.

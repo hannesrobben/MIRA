@@ -80,7 +80,7 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
 | G5-new / N3 | 2026-11-18 | MIRA runs as a plug-in on the DHM-PC (registration, fusion, stitching, unwrapping per tile, detection, levelling; SA5) and on the Work-PC (`evaluate_layer`, G6; offline analysis). |
 | G10 SA6 | 2026-11-18 | Stitching algorithm of the maintainer (MI-40). |
 | MI-04 | 2026-11-18 | No DOE3 test suite exists → a **new baseline** from the publication scripts on stored data (MI-04). |
-| GUI-E1–E11 | 2026-12-02 | GUI decisions after the review of the colleague's GUI software (`Code/Output_Software/40_Offene_Entscheidungen.md`): MIRA gets embeddable views plus a small standalone program, Registration Inspector and Deviation Viewer first (E3 → MI-90 … MI-95); shared Qt blocks in the own repository `nfqt` (E1); embedded in the nanofactorysystem system GUI, nothing is computed on the Work-PC except `evaluate_layer` (G6) — further computation for the views runs in the DHM service (E2); UI metadata via `field(metadata=…)` (E4); English UI with `tr()` (E9); uv by default, EXE only for a hardware-free viewer (E8); the colleague allowed reuse of his code as template for version 0, never a 1:1 copy (E10); one system-wide coordinate convention, provisional since 2026-12-02 (E11 → MI-12, nanofactorysystem T183). |
+| GUI-E1–E11 | 2026-12-02 | GUI decisions after the review of the colleague's GUI software (`Code/Output_Software/40_Offene_Entscheidungen.md`): MIRA gets embeddable views plus a small standalone program, Registration Inspector and Deviation Viewer first (E3 → MI-90 … MI-95); shared Qt blocks in the own repository `nfqt` (E1); embedded in the nanofactorysystem system GUI, nothing is computed on the Work-PC except `evaluate_layer` (G6) — further computation for the views runs in the DHM service (E2); UI metadata via `field(metadata=…)` (E4); English UI with `tr()` (E9); uv by default, EXE only for a hardware-free viewer (E8); the colleague allowed reuse of his code as template for version 0, never a 1:1 copy (E10); E11: a system-wide coordinate convention is only documented and checked (nanofactorysystem T183, F44); display axes are not taken into account for now and nothing fundamental is changed (maintainer, 2026-12-02; MI-12 waits for a decision). |
 
 ## Open
 
@@ -107,7 +107,10 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
 - [ ] MI-12: Coordinate frames and the `sample` mirror in products and comparisons (GUI-E11) [phase: 1]
   - Priority: medium
   - Size: M
-  - Depends on: nanofactorysystem T183 (approved frame definition)
+  - Depends on: nanofactorysystem T183 (approved document) and an explicit decision of the maintainer
+  - Axis rule (maintainer, 2026-12-02): display axes are not taken into account for now and nothing fundamental is
+    changed; existing product geometry, `apply_affine_transform` and the publication results stay as they are. This
+    todo starts only when the maintainer decides a convention after the checks of nanofactorysystem T183 / F44.
   - Done when: `TileProduct` / `LayerProduct` and `DeviationReport` state their frame (`stage`, `experiment` or
     `sample`) and the version of the frame definition; one function converts between `experiment` and `sample`
     frame (mirror flag from the drop direction) through `apply_affine_transform`; a comparison of a DHM product with
