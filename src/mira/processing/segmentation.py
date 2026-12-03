@@ -82,10 +82,12 @@ def segment_by_grid(
         **kwargs: Additional parameters (ignored)
 
     Returns:
-        List of Segment objects
+        List of Segment objects, exactly ``rows * cols`` of them
 
     Raises:
-        SegmentationError: If segmentation fails
+        SegmentationError: If segmentation fails, or if a grid cell holds no
+            structure pixels (MI-80: the mask is not one quadrilateral, e.g. a
+            multi-level structure whose lowest level fell below the threshold)
     """
     try:
         n_rows, n_cols = num_segments
@@ -228,6 +230,21 @@ def segment_by_grid(
                     segments.append(segment)
                     segment_id += 1
 
+        expected = n_rows * n_cols
+        if len(segments) < expected:
+            # MI-80: a grid cell without structure pixels means the mask is not
+            # one quadrilateral; returning fewer segments would shift every
+            # later segment to the wrong design level
+            n_corners = len(structure.corner_points) if use_corners else 4
+            raise SegmentationError(
+                f"Grid segmentation gave {len(segments)} of {expected} segments: "
+                f"{expected - len(segments)} grid cell(s) hold no structure pixels "
+                f"(the mask has {n_corners} corner points, not one quadrilateral). "
+                "A multi-level structure whose lowest level lies below the "
+                "detection threshold (default Otsu) is cut this way: detect it "
+                "with threshold_method='manual' and a threshold_value just above "
+                "the background (MI-80)."
+            )
         return segments
 
     except Exception as e:
