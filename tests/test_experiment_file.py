@@ -137,10 +137,37 @@ def test_evaluate_group_and_save_the_report():
 def test_save_without_the_access_layer_names_it(tmp_path, monkeypatch):
     import sys
 
-    monkeypatch.setitem(sys.modules, "experiment_analysis", None)
+    monkeypatch.setitem(sys.modules, "nanofactorysystem", None)
+    monkeypatch.setitem(sys.modules, "nanofactorysystem.storage", None)
     product = ex.read_layer(EXAMPLE, "grp-0001")
-    with pytest.raises(ImportError, match="access layer"):
+    with pytest.raises(ImportError, match="nanofactorysystem.storage import"):
         ex.save_layer_product(tmp_path, product, name="x")
+
+
+def test_save_imports_the_installed_access_layer(tmp_path, monkeypatch):
+    """MI-96: a path is opened with nanofactorysystem.storage.ExperimentFile."""
+    import sys
+    import types
+
+    opened = []
+
+    class ExperimentFile:
+        def __init__(self, path):
+            opened.append(path)
+
+        def save_result(self, name, data, *, attrs, **where):
+            return f"/analysis/{name}"
+
+    package = types.ModuleType("nanofactorysystem")
+    storage = types.ModuleType("nanofactorysystem.storage")
+    storage.ExperimentFile = ExperimentFile
+    package.storage = storage
+    monkeypatch.setitem(sys.modules, "nanofactorysystem", package)
+    monkeypatch.setitem(sys.modules, "nanofactorysystem.storage", storage)
+    monkeypatch.setitem(sys.modules, "experiment_analysis", None)  # old path not used
+    product = ex.read_layer(EXAMPLE, "grp-0001")
+    path = ex.save_layer_product(tmp_path, product, name="x")
+    assert path == "/analysis/x" and opened == [tmp_path]
 
 
 def test_tile_from_raw_needs_offaxisholo_frames(monkeypatch):

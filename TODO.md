@@ -127,20 +127,6 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
 
 ### Phase 6 — Integration
 
-- [ ] MI-96: Import `ExperimentFile` from the installed nanofactorysystem package (nanofactorysystem T188) [phase: 6]
-  - Priority: medium
-  - Size: S
-  - Depends on: nanofactorysystem T188 (done 2026-12-02 on its branch `main_HR`)
-  - Background: `ExperimentFile` and `unpack_experiment` moved from nanofactorysystem's
-    `analysis/experiment_analysis` into the installed package: `from nanofactorysystem.storage import
-    ExperimentFile, unpack_experiment` (modules `nanofactorysystem.storage.experiment_file`, `.unpack`,
-    `.convert`). The old `experiment_analysis` names still work as aliases, so nothing breaks now.
-    `mira.experiment` (`_experiment_file`, around line 318) still imports `from experiment_analysis import
-    ExperimentFile` and needs `analysis/` on `sys.path`.
-  - Done when: `mira.experiment` imports from `nanofactorysystem.storage` (fallback to `experiment_analysis` only
-    if the maintainer wants old nanofactorysystem versions supported), the error message names the new import
-    path, and `tests/test_experiment_file.py` (the test that hides `experiment_analysis`) is adapted.
-
 - [ ] MI-61: GPU kernels [phase: 6]
   - Priority: low
   - Size: M
@@ -313,6 +299,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 
 ## Done
 <!-- Claude Code adds: - [x] MI-<n>: title — YYYY-MM-DD — 1–2 sentences on what changed — commits: `<sha>`, … -->
+- [x] MI-96: Import `ExperimentFile` from the installed nanofactorysystem package — 2026-12-03 — `mira.experiment` opens paths with `nanofactorysystem.storage.ExperimentFile` (no fallback to `experiment_analysis`), the error names the new import; tests hide / fake `nanofactorysystem.storage` — commits: `3a01879`, `9e9aff9`.
 - [x] MI-54: Circular statistics for wrapped-phase comparisons — 2026-12-02 — `compare(..., wrapped_phase=True)` wraps differences to (−π, π], levels with the circular mean and adds `circular_mean_rad` / `circular_std_rad` to every statistics block; `circular_stats` matches `scipy.stats.circmean` / `circstd`; unwrapped inputs give unchanged reports — commits: `762bcf2`.
 - [x] MI-23: Control-point registration with residual QC — 2026-12-02 — `register.fit_control_points` (Kabsch, optional uniform scale, no mirror; RMS, residual per point, outliers by 3 x robust sigma and ≥ 0.01 µm) with errors that name the next action (< 3 pairs, RMS above `max_rms_um`, collinear, NaN); `check_registration` / `registration_from_control_points` keep the automatic registration first; 12 synthetic tests — commits: `eb0867c`.
 - [x] MI-62: Offline use on experiment files — 2026-11-26 — `mira.experiment`: tiles and layers from nanofactorysystem `experiment.h5` (schema 1.3), offline fusion / stitching of a stored group through the service plug-in path (`rebuild_layer`, stored `GroupSpec`), tiles from raw frames of the file or the DHMConnect archive (`tile_from_raw` with OffAxisHolo, end-to-end test), comparison (`evaluate_group`), results under `/analysis` through nanofactorysystem's `ExperimentFile.save_result` (`save_report`, `save_layer_product`) — commits: `b6d014d`.
