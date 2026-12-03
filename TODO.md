@@ -127,6 +127,16 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
 
 ### Phase 6 — Integration
 
+- [ ] MI-97: Re-vendor the DHMConnect contract examples (found during DHMConnect DL-B15) [phase: 6]
+  - Priority: low
+  - Size: S
+  - Depends on: –
+  - Background: `tests/contracts/` was exported from DHMConnect `b04fe69`. Since then DHMConnect changed
+    `ParameterSet` to 0.2 (optional `frame_consistency`, not part of `config_hash`, commit `114cf67`) and, not
+    vendored here, `MeasurementRecipe` 1.1 (`c83927c`) and `Status` 1.1 (`dbbb014`).
+  - Done when: `python -m dhmconnect.schemas.export tests/contracts --commit <sha>` with the contracts listed in
+    the manifest has run in its own commit and the suite passes.
+
 - [ ] MI-61: GPU kernels [phase: 6]
   - Priority: low
   - Size: M
