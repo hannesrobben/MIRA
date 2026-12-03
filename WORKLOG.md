@@ -502,3 +502,14 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** targeted: `tests/test_experiment_file.py` 11 passed.
 - **Commits:** `3a01879` fix(experiment): import ExperimentFile from nanofactorysystem.storage [MI-96], `9e9aff9` test(experiment): hide and fake nanofactorysystem.storage [MI-96], plus this docs(todo) commit.
 - **Follow-ups:** no fallback to `experiment_analysis` (only needed for nanofactorysystem versions before T188; easy to add if the maintainer wants it). Ruff reports pre-existing RUF100 / RUF059 findings in `tests/test_experiment_file.py` lines not touched here.
+
+### 2026-12-03 12:59 CET — [MI-80] Detection and corners of multi-level structures
+- **Status:** done (documented limit with an error; detection unchanged)
+- **Changes:**
+  - `src/mira/processing/segmentation.py`: `segment_by_grid` raises `SegmentationError` when it gives fewer than rows × cols segments (message: cut mask, corner count, remedy `threshold_method='manual'`).
+  - `src/mira/processing/detection.py`: `threshold_detection` docstring documents the Otsu limit for multi-level structures.
+  - `tests/test_multilevel_detection.py` (new): 3 tests.
+  - `TODO.md`: MI-80 to Done. `WORKLOG.md`: this entry.
+- **Tests:** full `python -m pytest` (MIRA): 206 passed, 62 skipped, 1 xfailed.
+- **Commits:** `c2c94e9` fix(segmentation): refuse a grid with empty cells instead of fewer segments [MI-80], `ad676b8` test(segmentation): multi-level quadrants with Otsu and manual threshold [MI-80], plus this docs(todo) commit.
+- **Follow-ups:** finding: Otsu threshold 1.008 for the quadrants (between levels 1 and 2); with a manual threshold of 0.5 the four segments carry levels 1, 2, 3, 4 exactly. Grid segmentation of non-quadrilateral masks with all cells filled (gratings) is unchanged. Integration note: if a publication script ever produced fewer segments than requested it now stops; MI-04 (regression on the published numbers) is still missing, so this could not be checked against the publication data.
