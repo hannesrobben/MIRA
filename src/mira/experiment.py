@@ -315,11 +315,12 @@ def _experiment_file(experiment):
     if hasattr(experiment, "save_result"):
         return experiment
     try:
-        from experiment_analysis import ExperimentFile
+        from nanofactorysystem.storage import ExperimentFile
     except ImportError as exc:
         raise ImportError(
             "Writing results needs nanofactorysystem's access layer "
-            "(analysis/experiment_analysis on the path) or an ExperimentFile object."
+            "(from nanofactorysystem.storage import ExperimentFile; install "
+            "nanofactorysystem) or an ExperimentFile object."
         ) from exc
     return ExperimentFile(experiment)
 
@@ -348,7 +349,7 @@ def save_report(
     ----------
     experiment : ExperimentFile or path
         nanofactorysystem's access object, or the experiment path (then
-        ``experiment_analysis.ExperimentFile`` must be importable).
+        ``nanofactorysystem.storage.ExperimentFile`` must be importable).
     report : DeviationReport
     name : str
         Result name, e.g. ``"layer_004_deviation"``.
