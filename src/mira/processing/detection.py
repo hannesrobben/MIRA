@@ -96,6 +96,14 @@ def threshold_detection(
     """
     Detect structure using thresholding.
 
+    Known limit (MI-80): Otsu splits the histogram into two classes. For a
+    multi-level structure (levels 1, 2, 3, 4 on a background of 0) the
+    threshold can fall between the lowest levels, so the lowest level is
+    treated as background and the mask is cut (an L instead of a square).
+    Use ``threshold_method="manual"`` with a ``threshold_value`` just above the
+    background for such structures; grid segmentation of a cut mask raises a
+    ``SegmentationError``.
+
     Args:
         data: Image data
         threshold_method: Method for determining threshold

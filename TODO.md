@@ -190,15 +190,6 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
     xfail `test_ecc_refinement_maps_moving_onto_fixed` in `tests/test_processor_smoke.py` passes without
     the marker; published numbers that used ECC are re-run and compared (M11). MI-20 reuses the refiners.
 
-- [ ] MI-80: Detection and corners of multi-level structures (found during MI-73) [phase: A]
-  - Priority: low
-  - Size: S
-  - Depends on: –
-  - Done when: it is checked whether `detect_structure()` (default threshold) splits a structure whose
-    segments have very different heights (synthetic case: 2 x 2 quadrants with levels 1, 2, 3, 4 on a
-    background of 0 gave six "corner points" and an almost empty first segment); the result is either
-    a fix with a test or a documented limit with a validation error instead of empty segments.
-
 - [ ] MI-82: No silent default refractive index (G7, found during the decision session 2026-11-18) [phase: A]
   - Priority: medium
   - Size: S
@@ -299,6 +290,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 
 ## Done
 <!-- Claude Code adds: - [x] MI-<n>: title — YYYY-MM-DD — 1–2 sentences on what changed — commits: `<sha>`, … -->
+- [x] MI-80: Detection and corners of multi-level structures — 2026-12-03 — checked: Otsu cuts the lowest level of 2 × 2 quadrants (levels 1–4), the mask becomes an L with six corners and grid segmentation silently returned 2 instead of 4 segments; documented limit in `threshold_detection`, `segment_by_grid` now raises a `SegmentationError` with the remedy (manual threshold) instead of returning fewer segments — commits: `c2c94e9`, `ad676b8`.
 - [x] MI-96: Import `ExperimentFile` from the installed nanofactorysystem package — 2026-12-03 — `mira.experiment` opens paths with `nanofactorysystem.storage.ExperimentFile` (no fallback to `experiment_analysis`), the error names the new import; tests hide / fake `nanofactorysystem.storage` — commits: `3a01879`, `9e9aff9`.
 - [x] MI-54: Circular statistics for wrapped-phase comparisons — 2026-12-02 — `compare(..., wrapped_phase=True)` wraps differences to (−π, π], levels with the circular mean and adds `circular_mean_rad` / `circular_std_rad` to every statistics block; `circular_stats` matches `scipy.stats.circmean` / `circstd`; unwrapped inputs give unchanged reports — commits: `762bcf2`.
 - [x] MI-23: Control-point registration with residual QC — 2026-12-02 — `register.fit_control_points` (Kabsch, optional uniform scale, no mirror; RMS, residual per point, outliers by 3 x robust sigma and ≥ 0.01 µm) with errors that name the next action (< 3 pairs, RMS above `max_rms_um`, collinear, NaN); `check_registration` / `registration_from_control_points` keep the automatic registration first; 12 synthetic tests — commits: `eb0867c`.
