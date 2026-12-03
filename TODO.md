@@ -183,6 +183,7 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
     per mode, residual RMS after N modes), optionally stores it in `structure.statistics`; a bar-chart
     plot with mode names is in `plotter_stats.py`; tests on synthetic data. The Zernike math itself is
     not duplicated here.
+  - Note (2026-12-03, OffAxisHolo P15 done, `0af7e75`): `offaxisholo.analysis.zernike_decompose(values, mask=None, *, n_modes=15, center=None, radius=None) -> ZernikeFit` (`noll`, `names`, `coefficients`, `variance_share`, `residual_rms`, `fitted`, `center`, `radius`, `n_valid`, `as_dict()`); Noll order and normalisation, names in `NOLL_NAMES`; `center` / `radius` in pixels define the unit disc; `zernike_map(coefficients, shape, center=, radius=)`.
 
 - [ ] MI-75: Radial PSD of error and height maps [phase: A]
   - Priority: low
@@ -191,6 +192,7 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
   - Done when: `mira/analysis/spectral.py` wraps the OffAxisHolo function and returns a `PSDResult`
     (radial frequency axis in 1/µm, mean power per bin, optional half-power frequency); a log-log plot
     with optional reference slopes is in `plotter_stats.py`; tests on synthetic data; MI-31 uses it.
+  - Note (2026-12-03, OffAxisHolo P15 done, `0af7e75`): `offaxisholo.analysis.radial_psd(values, pixel_um, mask=None, *, n_bins=32, detrend="plane") -> (freq_per_um, psd)` for real maps, the normalisation of `mira.noise.radial_psd` (equal to 1e-9 on a masked real map).
 
 - [ ] MI-79: Invert the warp of `ECCRefinement` (found during MI-05; M11 answered in MI-04) [phase: A]
   - Priority: high
