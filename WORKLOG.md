@@ -492,3 +492,13 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** `python -m pytest` (Python 3.14 venv): 202 passed, 62 skipped, 1 xfailed; scipy reference check included.
 - **Commits:** `762bcf2` feat(comparison): circular statistics for wrapped-phase comparisons [MI-54], plus this docs(todo) commit on `feat/mi-54-circular-stats`.
 - **Follow-ups:** the DeviationReport contract (DHMConnect) lists no circular keys; they travel as extra `stats` keys. If nanofactorysystem should read them, add them to the contract there. The ±k·sigma classification on wrapped deviations still uses the plain `sigma` argument.
+
+### 2026-12-03 12:57 CET — [MI-96] Import ExperimentFile from the installed nanofactorysystem package
+- **Status:** done
+- **Changes:**
+  - `src/mira/experiment.py`: `_experiment_file()` imports `from nanofactorysystem.storage import ExperimentFile`; message and `save_report` docstring name it.
+  - `tests/test_experiment_file.py`: missing-layer test hides `nanofactorysystem.storage`; new test with a fake `nanofactorysystem.storage.ExperimentFile`.
+  - `TODO.md`: MI-96 to Done; notes at MI-74 / MI-75 (OffAxisHolo P15 signatures, separate commit). `WORKLOG.md`: this entry.
+- **Tests:** targeted: `tests/test_experiment_file.py` 11 passed.
+- **Commits:** `3a01879` fix(experiment): import ExperimentFile from nanofactorysystem.storage [MI-96], `9e9aff9` test(experiment): hide and fake nanofactorysystem.storage [MI-96], plus this docs(todo) commit.
+- **Follow-ups:** no fallback to `experiment_analysis` (only needed for nanofactorysystem versions before T188; easy to add if the maintainer wants it). Ruff reports pre-existing RUF100 / RUF059 findings in `tests/test_experiment_file.py` lines not touched here.
