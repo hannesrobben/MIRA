@@ -133,7 +133,10 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
   - Depends on: –
   - Background: `tests/contracts/` was exported from DHMConnect `b04fe69`. Since then DHMConnect changed
     `ParameterSet` to 0.2 (optional `frame_consistency`, not part of `config_hash`, commit `114cf67`) and, not
-    vendored here, `MeasurementRecipe` 1.1 (`c83927c`) and `Status` 1.1 (`dbbb014`).
+    vendored here, `MeasurementRecipe` 1.1 (`c83927c`) and `Status` 1.1 (`dbbb014`). DHMConnect DL-B9 then made
+    `ParameterSet` 0.3 (`1b6f9dc`): the optional section `group_postprocessing` carries the plug-in thresholds
+    (`pose_tolerance_um`, `min_confidence`, `min_isotropy`, `mode`, `min_overlap_px`, `include_field`, `config`)
+    that the service passes to `mira.plugins.dhmconnect.open_group`; the example values are placeholders until T104.
   - Done when: `python -m dhmconnect.schemas.export tests/contracts --commit <sha>` with the contracts listed in
     the manifest has run in its own commit and the suite passes.
 
