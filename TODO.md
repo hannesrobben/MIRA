@@ -137,6 +137,9 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
     `ParameterSet` 0.3 (`1b6f9dc`): the optional section `group_postprocessing` carries the plug-in thresholds
     (`pose_tolerance_um`, `min_confidence`, `min_isotropy`, `mode`, `min_overlap_px`, `include_field`, `config`)
     that the service passes to `mira.plugins.dhmconnect.open_group`; the example values are placeholders until T104.
+    DHMConnect DL-B17 (`a36cb52`) made `StageImageCalibration` 1.1: only the description of `offset_um` changed, to
+    match the formula that `mira.geometry` applies (image centre = stage position + `offset_um`); files written as
+    1.0 stay valid, so `mira.geometry` may keep writing 1.0 or switch to 1.1.
   - Done when: `python -m dhmconnect.schemas.export tests/contracts --commit <sha>` with the contracts listed in
     the manifest has run in its own commit and the suite passes.
 
