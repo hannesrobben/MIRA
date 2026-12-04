@@ -531,3 +531,16 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** the changed test module passed without the DeprecationWarning.
 - **Commits:** `2065a9e` test: build DHMConfig with wavelength_m and pixel_pitch_m [K28], plus this docs(todo) commit.
 - **Follow-ups:** OffAxisHolo K28 (removing the old names) waits for the maintainer's decision.
+
+### 2026-12-04 18:47 CET — [MI-75, MI-74] Radial PSD and Zernike decomposition of maps
+- **Status:** done
+- **Changes:**
+  - `src/mira/analysis/spectral.py` (new): `PSDResult`, `radial_psd_analysis` (MI-75).
+  - `src/mira/analysis/wavefront.py` (new): `ZernikeResult`, `zernike_analysis` (MI-74).
+  - `src/mira/noise.py`: module doc points to the wrapper.
+  - `src/mira/visualization/plotter_stats.py`: `plot_zernike_modes`, `plot_radial_psd`.
+  - `tests/test_zernike_psd.py` (new): 5 tests.
+  - `TODO.md`: MI-74, MI-75 to Done. `WORKLOG.md`: this entry.
+- **Tests:** `pytest tests/test_zernike_psd.py tests/test_import_hygiene.py`: 12 passed (`import mira` stays free of matplotlib).
+- **Commits:** `89df846` feat(analysis): add the radial PSD of maps as a wrapper of OffAxisHolo [MI-75], `aaa4c75` feat(analysis): add the Zernike decomposition of maps as a wrapper [MI-74], `e8895cf` feat(visualization): plot Zernike modes and radial PSDs [MI-74, MI-75], plus this docs(todo) commit.
+- **Follow-ups:** Structure and ImageData keep their pixel size as (x, y); the wrappers turn it into (y, x). The publication analysis is not touched (no MI-04 regression needed).
