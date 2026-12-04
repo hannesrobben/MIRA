@@ -159,27 +159,6 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
     implementation (like `analysis/segment_data.py`), so that the grid shape is written into the `info`
     dict on both paths; regression unchanged.
 
-- [ ] MI-74: Zernike decomposition of error maps [phase: A]
-  - Priority: low
-  - Size: M
-  - Depends on: OffAxisHolo P15 (final function signature)
-  - Done when: `mira/analysis/wavefront.py` is a thin wrapper around the OffAxisHolo function: takes a
-    `Structure` / `ImageData` and an aperture mask, maps the structure onto the unit disc, returns a
-    `ZernikeResult` (named coefficients such as `defocus`, `astigmatism_0`, `coma_x`, share of variance
-    per mode, residual RMS after N modes), optionally stores it in `structure.statistics`; a bar-chart
-    plot with mode names is in `plotter_stats.py`; tests on synthetic data. The Zernike math itself is
-    not duplicated here.
-  - Note (2026-12-03, OffAxisHolo P15 done, `0af7e75`): `offaxisholo.analysis.zernike_decompose(values, mask=None, *, n_modes=15, center=None, radius=None) -> ZernikeFit` (`noll`, `names`, `coefficients`, `variance_share`, `residual_rms`, `fitted`, `center`, `radius`, `n_valid`, `as_dict()`); Noll order and normalisation, names in `NOLL_NAMES`; `center` / `radius` in pixels define the unit disc; `zernike_map(coefficients, shape, center=, radius=)`.
-
-- [ ] MI-75: Radial PSD of error and height maps [phase: A]
-  - Priority: low
-  - Size: S
-  - Depends on: OffAxisHolo P15
-  - Done when: `mira/analysis/spectral.py` wraps the OffAxisHolo function and returns a `PSDResult`
-    (radial frequency axis in 1/µm, mean power per bin, optional half-power frequency); a log-log plot
-    with optional reference slopes is in `plotter_stats.py`; tests on synthetic data; MI-31 uses it.
-  - Note (2026-12-03, OffAxisHolo P15 done, `0af7e75`): `offaxisholo.analysis.radial_psd(values, pixel_um, mask=None, *, n_bins=32, detrend="plane") -> (freq_per_um, psd)` for real maps, the normalisation of `mira.noise.radial_psd` (equal to 1e-9 on a masked real map).
-
 - [ ] MI-79: Invert the warp of `ECCRefinement` (found during MI-05; M11 answered in MI-04) [phase: A]
   - Priority: high
   - Size: S
@@ -289,6 +268,8 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 
 ## Done
+- [x] MI-74: Zernike decomposition of error maps — 2026-12-04 — `mira.analysis.wavefront.zernike_analysis` wraps `offaxisholo.analysis.zernike_decompose` (structure or masked map on the unit disc, named coefficients, variance share, residual RMS, optional `structure.statistics`); `plot_zernike_modes` bar chart; synthetic tests find defocus / astigmatism within 0.02 — commits: `aaa4c75`, `e8895cf`.
+- [x] MI-75: Radial PSD of error and height maps — 2026-12-04 — `mira.analysis.spectral.radial_psd_analysis` wraps `offaxisholo.analysis.radial_psd` (fallback `mira.noise.radial_psd`, same normalisation) and returns a `PSDResult` with the half-power frequency; `plot_radial_psd` (log-log, reference slopes); synthetic tests — commits: `89df846`, `e8895cf`.
 - [x] MI-97: Re-vendor the DHMConnect contract examples — 2026-12-04 — `tests/contracts/` exported from DHMConnect `a36cb52` (`ParameterSet` 0.3 with `frame_consistency` and `group_postprocessing`, `StageImageCalibration` 1.1); the other examples are unchanged; the contract tests pass — commits: `896cdd8`.
 <!-- Claude Code adds: - [x] MI-<n>: title — YYYY-MM-DD — 1–2 sentences on what changed — commits: `<sha>`, … -->
 - [x] MI-80: Detection and corners of multi-level structures — 2026-12-03 — checked: Otsu cuts the lowest level of 2 × 2 quadrants (levels 1–4), the mask becomes an L with six corners and grid segmentation silently returned 2 instead of 4 segments; documented limit in `threshold_detection`, `segment_by_grid` now raises a `SegmentationError` with the remedy (manual threshold) instead of returning fewer segments — commits: `c2c94e9`, `ad676b8`.

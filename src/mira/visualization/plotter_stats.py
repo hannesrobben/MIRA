@@ -14,6 +14,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from ..analysis.comparison import BlandAltmanResult, RegressionResult
+from ..analysis.spectral import PSDResult
+from ..analysis.wavefront import ZernikeResult
 from ..analysis.sensitivity import SensitivityResult
 from ..analysis.topology import ErrorTopologyResult
 from ..analysis.reliability import ICCResult
@@ -528,3 +530,130 @@ def plot_bland_altman(
 
     except Exception as e:
         raise VisualizationError(f"Failed to plot Bland-Altman comparison: {e!s}")
+
+
+def plot_zernike_modes(
+    result: ZernikeResult,
+    unit: str = "rad",
+    title: str = "Zernike decomposition",
+    skip_piston: bool = True,
+    ax: plt.Axes | None = None,
+    dpi: int = 300,
+    save_path: str | None = None,
+) -> plt.Figure:
+    """Bar chart of the Zernike coefficients with mode names (MI-74).
+
+    Parameters
+    ----------
+    result : ZernikeResult
+        From :func:`mira.analysis.wavefront.zernike_analysis`.
+    unit : str
+        Unit of the coefficients (the unit of the map).
+    title : str
+    skip_piston : bool
+        Leave out mode 1 (piston), which only carries the mean.
+    ax : matplotlib.axes.Axes, optional
+    dpi : int
+        Resolution of a new figure.
+    save_path : str, optional
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+
+    Raises
+    ------
+    VisualizationError
+        If plotting fails.
+    """
+    try:
+        start = 1 if skip_piston and result.noll and result.noll[0] == 1 else 0
+        names = result.names[start:]
+        values = np.asarray(result.coefficients[start:])
+        if ax is None:
+            fig, ax = plt.subplots(figsize=(max(6.0, 0.45 * len(names)), 4.0), dpi=dpi)
+        else:
+            fig = ax.figure
+        colors = ["tab:blue" if v >= 0 else "tab:red" for v in values]
+        ax.bar(range(len(names)), values, color=colors)
+        ax.set_xticks(range(len(names)))
+        ax.set_xticklabels(names, rotation=60, ha="right")
+        ax.axhline(0.0, color="black", linewidth=0.8)
+        ax.set_ylabel(f"coefficient ({unit})")
+        ax.set_title(f"{title} (residual RMS {result.residual_rms:.3g} {unit})")
+        fig.tight_layout()
+        if save_path:
+            fig.savefig(save_path, dpi=dpi)
+        return fig
+    except Exception as e:
+        raise VisualizationError(f"Failed to plot Zernike modes: {e!s}")
+
+
+def plot_radial_psd(
+    result: PSDResult,
+    unit: str = "rad",
+    reference_slopes: tuple = (),
+    title: str = "Radial PSD",
+    ax: plt.Axes | None = None,
+    dpi: int = 300,
+    save_path: str | None = None,
+) -> plt.Figure:
+    """Log-log plot of a radial PSD with optional reference slopes (MI-75).
+
+    Parameters
+    ----------
+    result : PSDResult
+        From :func:`mira.analysis.spectral.radial_psd_analysis`.
+    unit : str
+        Unit of the map; the PSD is in unit² · µm².
+    reference_slopes : tuple of float
+        Power-law slopes (e.g. ``(-2, -3)``) drawn through the first valid bin.
+    title : str
+    ax : matplotlib.axes.Axes, optional
+    dpi : int
+    save_path : str, optional
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+
+    Raises
+    ------
+    VisualizationError
+        If plotting fails or no bin has power.
+    """
+    try:
+        valid = np.isfinite(result.psd) & (result.psd > 0) & (result.freq_per_um > 0)
+        if not valid.any():
+            raise ValueError("no bin with power")
+        f, p = result.freq_per_um[valid], result.psd[valid]
+        if ax is None:
+            fig, ax = plt.subplots(figsize=(6.0, 4.5), dpi=dpi)
+        else:
+            fig = ax.figure
+        ax.loglog(f, p, marker="o", markersize=3, label="PSD")
+        for slope in reference_slopes:
+            ax.loglog(
+                f,
+                p[0] * (f / f[0]) ** slope,
+                linestyle="--",
+                linewidth=0.8,
+                label=f"slope {slope:g}",
+            )
+        if result.half_power_freq_per_um:
+            ax.axvline(
+                result.half_power_freq_per_um,
+                color="gray",
+                linestyle=":",
+                label=f"half power {result.half_power_freq_per_um:.3g} 1/µm",
+            )
+        ax.set_xlabel("spatial frequency (1/µm)")
+        ax.set_ylabel(f"PSD ({unit}² µm²)")
+        ax.set_title(title)
+        ax.legend()
+        fig.tight_layout()
+        if save_path:
+            fig.savefig(save_path, dpi=dpi)
+        return fig
+    except Exception as e:
+        raise VisualizationError(f"Failed to plot the radial PSD: {e!s}")

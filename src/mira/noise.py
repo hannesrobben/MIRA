@@ -16,8 +16,11 @@ the comparison, OffAxisHolo K13 and the speckle / position study of M4):
   ``sigma² = sigma_t² / (N_frames · N_pos) + sigma_coh² / N_pos`` (decision
   M4) to measured noise values, and :func:`positions_needed` from it.
 
-The PSD here is a minimal implementation; once OffAxisHolo P15 provides the
-radial PSD, MI-75 replaces it by a thin wrapper.
+The PSD here is a minimal implementation. For reports use
+:func:`mira.analysis.spectral.radial_psd_analysis` (MI-75), which wraps
+``offaxisholo.analysis.radial_psd`` (P15, same normalisation, equal within 1e-9 on
+a masked real map) and falls back to this function without OffAxisHolo; this one
+stays for complex fields and as that fallback.
 """
 
 from __future__ import annotations
