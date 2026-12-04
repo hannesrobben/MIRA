@@ -522,3 +522,12 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** every test module that reads `tests/contracts`: 56 passed.
 - **Commits:** `896cdd8` test(contracts): re-vendor the DHMConnect examples of a36cb52 [MI-97], plus this docs(todo) commit.
 - **Follow-ups:** `MeasurementRecipe` and `Status` are not vendored here (MIRA does not read them). The plug-in could read its thresholds from `ParameterSet.group_postprocessing` itself; today the DHM service passes them (DHMConnect DL-B9), so nothing is needed.
+
+### 2026-12-04 18:44 CET — [K28 (OffAxisHolo)] Build DHMConfig with the new field names
+- **Status:** done (the part of OffAxisHolo K28 in this repository)
+- **Changes:**
+  - `tests/test_experiment_file.py`: `wavelength_m` / `pixel_pitch_m` instead of the deprecated `wavelength` / `pixel_pitch`.
+  - `WORKLOG.md`: this entry.
+- **Tests:** the changed test module passed without the DeprecationWarning.
+- **Commits:** `2065a9e` test: build DHMConfig with wavelength_m and pixel_pitch_m [K28], plus this docs(todo) commit.
+- **Follow-ups:** OffAxisHolo K28 (removing the old names) waits for the maintainer's decision.
