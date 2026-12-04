@@ -513,3 +513,12 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** full `python -m pytest` (MIRA): 206 passed, 62 skipped, 1 xfailed.
 - **Commits:** `c2c94e9` fix(segmentation): refuse a grid with empty cells instead of fewer segments [MI-80], `ad676b8` test(segmentation): multi-level quadrants with Otsu and manual threshold [MI-80], plus this docs(todo) commit.
 - **Follow-ups:** finding: Otsu threshold 1.008 for the quadrants (between levels 1 and 2); with a manual threshold of 0.5 the four segments carry levels 1, 2, 3, 4 exactly. Grid segmentation of non-quadrilateral masks with all cells filled (gratings) is unchanged. Integration note: if a publication script ever produced fewer segments than requested it now stops; MI-04 (regression on the published numbers) is still missing, so this could not be checked against the publication data.
+
+### 2026-12-04 15:41 CET — [MI-97] Re-vendor the DHMConnect contract examples
+- **Status:** done
+- **Changes:**
+  - `tests/contracts/ParameterSet.example.json`, `tests/contracts/StageImageCalibration.example.json`, `tests/contracts/MANIFEST.json`: exported from DHMConnect `a36cb52` (`python -m dhmconnect.schemas.export tests/contracts --no-schemas --only …`).
+  - `TODO.md`: MI-97 to Done. `WORKLOG.md`: this entry.
+- **Tests:** every test module that reads `tests/contracts`: 56 passed.
+- **Commits:** `896cdd8` test(contracts): re-vendor the DHMConnect examples of a36cb52 [MI-97], plus this docs(todo) commit.
+- **Follow-ups:** `MeasurementRecipe` and `Status` are not vendored here (MIRA does not read them). The plug-in could read its thresholds from `ParameterSet.group_postprocessing` itself; today the DHM service passes them (DHMConnect DL-B9), so nothing is needed.

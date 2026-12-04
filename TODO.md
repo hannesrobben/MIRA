@@ -127,22 +127,6 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
 
 ### Phase 6 — Integration
 
-- [ ] MI-97: Re-vendor the DHMConnect contract examples (found during DHMConnect DL-B15) [phase: 6]
-  - Priority: low
-  - Size: S
-  - Depends on: –
-  - Background: `tests/contracts/` was exported from DHMConnect `b04fe69`. Since then DHMConnect changed
-    `ParameterSet` to 0.2 (optional `frame_consistency`, not part of `config_hash`, commit `114cf67`) and, not
-    vendored here, `MeasurementRecipe` 1.1 (`c83927c`) and `Status` 1.1 (`dbbb014`). DHMConnect DL-B9 then made
-    `ParameterSet` 0.3 (`1b6f9dc`): the optional section `group_postprocessing` carries the plug-in thresholds
-    (`pose_tolerance_um`, `min_confidence`, `min_isotropy`, `mode`, `min_overlap_px`, `include_field`, `config`)
-    that the service passes to `mira.plugins.dhmconnect.open_group`; the example values are placeholders until T104.
-    DHMConnect DL-B17 (`a36cb52`) made `StageImageCalibration` 1.1: only the description of `offset_um` changed, to
-    match the formula that `mira.geometry` applies (image centre = stage position + `offset_um`); files written as
-    1.0 stay valid, so `mira.geometry` may keep writing 1.0 or switch to 1.1.
-  - Done when: `python -m dhmconnect.schemas.export tests/contracts --commit <sha>` with the contracts listed in
-    the manifest has run in its own commit and the suite passes.
-
 - [ ] MI-61: GPU kernels [phase: 6]
   - Priority: low
   - Size: M
@@ -305,6 +289,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 
 ## Done
+- [x] MI-97: Re-vendor the DHMConnect contract examples — 2026-12-04 — `tests/contracts/` exported from DHMConnect `a36cb52` (`ParameterSet` 0.3 with `frame_consistency` and `group_postprocessing`, `StageImageCalibration` 1.1); the other examples are unchanged; the contract tests pass — commits: `896cdd8`.
 <!-- Claude Code adds: - [x] MI-<n>: title — YYYY-MM-DD — 1–2 sentences on what changed — commits: `<sha>`, … -->
 - [x] MI-80: Detection and corners of multi-level structures — 2026-12-03 — checked: Otsu cuts the lowest level of 2 × 2 quadrants (levels 1–4), the mask becomes an L with six corners and grid segmentation silently returned 2 instead of 4 segments; documented limit in `threshold_detection`, `segment_by_grid` now raises a `SegmentationError` with the remedy (manual threshold) instead of returning fewer segments — commits: `c2c94e9`, `ad676b8`.
 - [x] MI-96: Import `ExperimentFile` from the installed nanofactorysystem package — 2026-12-03 — `mira.experiment` opens paths with `nanofactorysystem.storage.ExperimentFile` (no fallback to `experiment_analysis`), the error names the new import; tests hide / fake `nanofactorysystem.storage` — commits: `3a01879`, `9e9aff9`.

@@ -1,6 +1,6 @@
 {
   "message_type": "StageImageCalibration",
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "calibration_id": "cal-63x-dhm-2026-11-19",
   "created_utc": "2026-11-19T10:00:00Z",
   "objective": "Zeiss 63x",
