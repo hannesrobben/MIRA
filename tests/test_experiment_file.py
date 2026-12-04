@@ -232,8 +232,8 @@ def test_rebuild_from_raw_frames_with_offaxisholo(tmp_path):
             f.create_dataset("camera_time_s", data=np.full(2, np.nan))
     config = RealtimeConfig(
         dhm=DHMConfig(
-            wavelength=0.674994e-6,
-            pixel_pitch=(0.1738e-6 / 2, 0.1738e-6 / 2),
+            wavelength_m=0.674994e-6,
+            pixel_pitch_m=(0.1738e-6 / 2, 0.1738e-6 / 2),
             dc_radius=4,
         ),
         demod=DemodConfig(size=n, order=(-carrier, -carrier), crop=32, radius=8),
