@@ -1,7 +1,7 @@
 {
   "source": "dhmconnect.schemas",
   "dhmconnect_version": "0.1.0.dev0",
-  "dhmconnect_commit": "b04fe69",
+  "dhmconnect_commit": "a36cb52",
   "schema_versions": {
     "ProductSet": "1.0",
     "LayerProduct": "1.0",
@@ -9,9 +9,9 @@
     "CaptureContext": "1.0",
     "LayerTarget": "1.0",
     "DeviationReport": "1.0",
-    "ParameterSet": "0.1",
+    "ParameterSet": "0.3",
     "GroupSpec": "1.0",
-    "StageImageCalibration": "1.0"
+    "StageImageCalibration": "1.1"
   },
   "files": {
     "ProductSet.example.json": "eb362f08916e0392dbdfd6e99acbf12c6563db1ce1e271a6a4821734f33b653a",
@@ -20,8 +20,8 @@
     "CaptureContext.example.json": "4589558be400a02de9c75b3a26b258e8daa790b508a2204b19c2a5a2666420b3",
     "LayerTarget.example.json": "671757111492ddd76ade3f5df324f8ea4e4b11340c52f73cc9a2f37c531c7080",
     "DeviationReport.example.json": "d2a67e407912c271f89294812aca7e74289bd9dcfc9d4e265a14f6460ca1b03d",
-    "ParameterSet.example.json": "5eba2651bcb5213abc1217decf6a2e18405cdce125e605ab2d197e0cc2debcd7",
+    "ParameterSet.example.json": "e0f001ce3ad349f2abf8dc3229abb001d40d0c601e219d4d7044130adba4d7b1",
     "GroupSpec.example.json": "ee065746b8f4996089d2dfe2e9df2fcc18da30f30150c9f6d298f13304b4d627",
-    "StageImageCalibration.example.json": "303a57ae46012aeef767b47fb04684c09038d87f01b9ae263c06ab1978a27455"
+    "StageImageCalibration.example.json": "af587135f4b97e390983eb0c0c605fb18a88bd5ce213c7eae45c84921c3bd9df"
   }
 }
