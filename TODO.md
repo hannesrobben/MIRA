@@ -200,14 +200,6 @@ The colleague allowed reuse of his code: Albameasure `phase_comparison_panel`, C
 `Code/Output_Software/80_Optimum_und_V0_Plan.md` §2.3), adapted by the rules of `70_Programmierung_Design.md` §3 and
 never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mira` never imports Qt.
 
-- [ ] MI-94: Surface panel [phase: G]
-  - Priority: low
-  - Size: M
-  - Depends on: MI-91, MI-85
-  - Template: ConfocalStudio `gui`, `spectrum_window` (without its hard band split).
-  - Done when: mask and circular ROI, hole filling, form fit, filter cut-offs and parameters, PSD with movable limits
-    that cannot cross; export.
-
 - [ ] MI-95: Optional EXE of `mira-gui` (GUI-E8) [phase: G]
   - Priority: low
   - Size: S
@@ -221,6 +213,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 ## Blocked
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 ## Done
+- [x] MI-94: Surface panel — 2026-12-05 — third tab: height map with region and invalid pixels, roughness, parameters per band, radial PSD with 1/λc and 1/λs limits that cannot cross (written back into the `SurfaceSettings` form), export; computation in `mira.surface.analyse` — commits: `6739e0e` `e105f4d`.
 - [x] MI-85: Surface metrology `mira.surface` (ISO 16610-61, ISO 25178-2) — 2026-12-05 — Laplace hole filling with filled mask, form removal (plane, polynomial, sphere), ISO 16610-61 Gaussian S / L filters (normalised convolution at borders and holes, documented), Sa/Sq/Sp/Sv/Sz/Ssk/Sku and a Parseval-normalised areal PSD, all checked on analytic surfaces; MI-94 is unblocked — commits: `a387ce9`.
 - [x] MI-99: Manual registration mode with saved profiles and polygon fallback (found during MI-90) — 2026-12-05 — manual mode in the Registration Inspector: settings tries kept as a separate `manual` result, named profiles (`RegistrationProfile`, never overwritten), polygon on A → manual structure mask; the computation stays in `mira.register` — commits: `4d81b87` `06b624b` `845c588` `f75c134` .
 - [x] MI-92: Registration Inspector — 2026-12-05 — `panels/registration.py`: A / B overlay with blend and difference, automatic `register_pair` result, control-point pairs by click with residual vectors, RMS and outliers, manual fallback (MI-99), export with method / limitations — commits: `4d81b87` `06b624b` `845c588` `f75c134` .

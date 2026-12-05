@@ -620,3 +620,18 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** `tests/test_surface.py` + `tests/test_import_hygiene.py` 24 passed
 - **Commits:** `a387ce9` feat(surface): add ISO areal surface metrology for height maps [MI-85]
 - **Follow-ups:** MI-94 (surface panel) can start. Integration note: compare Sa / Sq of one confocal measurement with the instrument software at the same λs / λc.
+
+### 2026-12-05 17:37 CET — [MI-94] Surface panel
+- **Status:** done
+- **Changes:**
+  - `src/mira/surface.py`: `SurfaceResult`, `analyse()` (hole filling → form → S / L filter → parameters per band, radial PSD)
+  - `src/mira/settings.py`: `SurfaceSettings` typed front
+  - `src/mira/gui/panels/surface.py` (new): `SurfacePanel`
+  - `src/mira/gui/data.py`: `load_height_map` (.npz with `height_um`, `pixel_um`)
+  - `src/mira/gui/app.py`: Surface tab, "Open height map" action
+  - `tests/test_surface.py`, `tests/test_ui_meta.py`: pipeline and settings tests
+  - `tests/gui/test_panel_surface.py` (new); `tests/gui/test_panel_gui.py`: tab list includes Surface
+  - `TODO.md`: MI-94 to Done
+- **Tests:** full suite 252 passed, 62 skipped, 1 xfailed
+- **Commits:** `6739e0e` feat(surface): add the analyse pipeline and SurfaceSettings front [MI-94]; `e105f4d` feat(gui): add the Surface panel with ISO filters and PSD limits [MI-94]
+- **Follow-ups:** a direct "height from a layer product" source needs Δn (M-G5) and could come later; check with one real confocal map.

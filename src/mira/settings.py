@@ -19,7 +19,7 @@ from typing import Any
 from .ui_meta import ui_field
 from .utils.exceptions import ValidationError
 
-__all__ = ["EvaluationSettings", "RegistrationSettings"]
+__all__ = ["EvaluationSettings", "RegistrationSettings", "SurfaceSettings"]
 
 _DOMAINS = (None, "phase", "height")
 _SIGNALS = ("field", "phase", "intensity")
@@ -162,3 +162,62 @@ class RegistrationSettings:
     def to_mapping(self) -> dict:
         """Keyword arguments for ``register_pair`` (unset required values omitted)."""
         return _to_mapping(self)
+
+
+_FORMS = (None, "plane", "polynomial", "sphere")
+_ROIS = ("full", "circle")
+
+
+@dataclass
+class SurfaceSettings:
+    """Settings of :func:`mira.surface.analyse` (MI-94): keyword arguments with units and ranges."""
+
+    fill_holes: bool = ui_field(True, label="Fill holes (Laplace)", section="Preparation",
+                                help="Fill invalid pixels before filtering; filled pixels never "
+                                     "enter the parameters.")
+    form: str | None = ui_field("plane", label="Form removal", choices=_FORMS, section="Preparation",
+                                help="Least-squares form removed before filtering; empty = keep.")
+    degree: int = ui_field(2, label="Polynomial degree", min=1, max=6, section="Preparation",
+                           help="Total degree for form 'polynomial'.")
+    s_um: float | None = ui_field(None, label="S filter λs", unit="µm", min=0.0, decimals=3,
+                                  section="Filter", help="ISO 16610-61 nesting index of the S "
+                                                         "filter (removes small scales); empty = off.")
+    l_um: float | None = ui_field(None, label="L filter λc", unit="µm", min=0.0, decimals=3,
+                                  section="Filter", help="ISO 16610-61 nesting index of the L "
+                                                         "filter (waviness / roughness); empty = off.")
+    roi: str = ui_field("full", label="Region", choices=_ROIS, section="Region",
+                        help="'circle' = centred disc instead of the whole map.")
+    roi_radius_fraction: float = ui_field(1.0, label="Disc radius", min=0.05, max=1.0, step=0.05,
+                                          decimals=2, section="Region",
+                                          help="Fraction of the largest centred disc.")
+    extra: dict = field(default_factory=dict)
+
+    def validate(self) -> "SurfaceSettings":
+        """Raise ``ValidationError`` for values ``analyse`` would refuse."""
+        if self.form not in _FORMS:
+            raise ValidationError(f"form must be one of {_FORMS}, not {self.form!r}")
+        if self.roi not in _ROIS:
+            raise ValidationError(f"roi must be one of {_ROIS}, not {self.roi!r}")
+        for name in ("s_um", "l_um"):
+            value = getattr(self, name)
+            if value is not None and value <= 0:
+                raise ValidationError(f"{name} must be positive")
+        if self.s_um is not None and self.l_um is not None and self.s_um >= self.l_um:
+            raise ValidationError("λs must be smaller than λc")
+        if not 0 < self.roi_radius_fraction <= 1:
+            raise ValidationError("roi_radius_fraction must lie in (0, 1]")
+        if self.degree < 1:
+            raise ValidationError("degree must be at least 1")
+        return self
+
+    @classmethod
+    def from_mapping(cls, mapping: Mapping[str, Any] | None) -> "SurfaceSettings":
+        """Front of a keyword mapping of ``analyse`` (unknown keys kept in ``extra``)."""
+        return _from_mapping(cls, mapping or {})
+
+    def to_mapping(self) -> dict:
+        """Keyword arguments of ``analyse`` (unset values omitted, ``extra`` written back)."""
+        out = _to_mapping(self)
+        if self.form is None:
+            out["form"] = None  # None is a real choice here (keep the form), not "not set"
+        return out

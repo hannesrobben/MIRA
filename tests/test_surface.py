@@ -160,3 +160,30 @@ def test_laplace_filling_at_the_border_and_without_holes():
 def test_circular_roi():
     roi = surface.circular_roi((11, 11))
     assert roi[5, 5] and not roi[0, 0] and roi.sum() == pytest.approx(math.pi * 5.5**2, rel=0.1)
+
+
+# -------------------------------------------------------------------------------- pipeline
+def test_analyse_separates_bands_and_excludes_filled_pixels():
+    n, pixel = 256, (0.25, 0.25)
+    y, x = grid(n, pixel)
+    long_wave = 0.5 * np.sin(2 * np.pi * x / 32.0)
+    short_wave = 0.05 * np.sin(2 * np.pi * y / 1.0)
+    z = 1.0 + 0.01 * x + long_wave + short_wave
+    z[100:110, 100:110] = np.nan
+    result = surface.analyse(z, pixel, form="plane", l_um=4.0, roi="circle", roi_radius_fraction=0.6)
+    assert not result.valid[105, 105] and result.valid[n // 2 + 20, n // 2]
+    rough = result.parameters["roughness"]
+    assert rough["Sq"] == pytest.approx(0.05 / math.sqrt(2), rel=0.1)
+    assert result.parameters["waviness"]["Sq"] > 5 * rough["Sq"]
+    assert result.psd_freq_per_um.shape == result.psd_um4.shape
+    assert result.settings["l_um"] == 4.0 and result.form.kind == "plane"
+    with pytest.raises(ValidationError):
+        surface.analyse(z, pixel, roi="square")
+
+
+def test_analyse_without_hole_filling_keeps_nans_out():
+    z = np.random.default_rng(3).normal(0, 0.1, (64, 64))
+    z[:5] = np.nan
+    result = surface.analyse(z, PIXEL, fill_holes=False, form=None, l_um=5.0)
+    assert result.parameters["primary"]["n_pixels"] == 59 * 64
+    assert result.form is None
