@@ -1,6 +1,6 @@
 """Main window of the MIRA GUI (MI-91; design ``docs/gui/DESIGN.md``).
 
-One window (decision M-G7): tabs Deviation | Registration in the centre, a browser dock for an
+One window (decision M-G7): tabs Deviation | Registration | Surface in the centre, a browser dock for an
 ``experiment.h5`` (layer groups and tile captures, read-only), the log dock and the status bar
 with the operator. Built on ``nfqt.app.AppWindow``.
 """
@@ -20,9 +20,10 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QHBoxLayout, QLabel, Q
 
 from nfqt.app import AppWindow
 
-from .data import list_layer_groups, load_layer, load_target
+from .data import list_layer_groups, load_height_map, load_layer, load_target
 from .panels.deviation import DeviationViewer
 from .panels.registration import RegistrationInspector
+from .panels.surface import SurfacePanel
 
 __all__ = ["APP_NAME", "MiraWindow", "BrowserPanel", "main"]
 
@@ -111,17 +112,20 @@ class MiraWindow(AppWindow):
         self.registration = RegistrationInspector(run_job=self.run_job,
                                                   operator=lambda: self.operator)
         self.tabs.addTab(self.deviation, self.tr("Deviation"))
+        self.surface = SurfacePanel(run_job=self.run_job, operator=lambda: self.operator)
         self.tabs.addTab(self.registration, self.tr("Registration"))
+        self.tabs.addTab(self.surface, self.tr("Surface"))
         self.set_central(self.tabs)
         self.browser = BrowserPanel(self)
         self.add_dock(self.browser, self.tr("Experiment"), "experiment", Qt.LeftDockWidgetArea)
-        for panel in (self.deviation, self.registration):
+        for panel in (self.deviation, self.registration, self.surface):
             panel.exported.connect(lambda p: self.show_status(self.tr("Exported to ") + p))
         self.recent_requested.connect(self.browser.open_experiment)
         first = self.file_menu.actions()[0]
         for text, slot, key in ((self.tr("&Open experiment file…"), self.ask_experiment,
                                  QKeySequence.Open),
-                                (self.tr("Open &target (.npz)…"), self.ask_target, None)):
+                                (self.tr("Open &target (.npz)…"), self.ask_target, None),
+                                (self.tr("Open &height map (.npz)…"), self.ask_height_map, None)):
             action = QAction(text, self)
             if key:
                 action.setShortcut(key)
@@ -139,6 +143,18 @@ class MiraWindow(AppWindow):
                                               "Targets (*.npz)")
         if path:
             self._guard(lambda p: self.deviation.set_data(target=load_target(p)), path)
+
+    def ask_height_map(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, self.tr("Open height map"), "",
+                                              "Height maps (*.npz)")
+        if path:
+            self._guard(self.open_height_map, path)
+
+    def open_height_map(self, path: str | Path) -> None:
+        """Load a height map into the surface panel and show it."""
+        height, pixel, source = load_height_map(path)
+        self.surface.set_height(height, pixel, source=source)
+        self.tabs.setCurrentWidget(self.surface)
 
     def _guard(self, fn, *args):
         try:

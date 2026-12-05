@@ -14,7 +14,8 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["list_layer_groups", "load_layer", "save_target", "load_target", "class_map",
+__all__ = ["list_layer_groups", "load_layer", "save_target", "load_target", "load_height_map",
+           "class_map",
            "stats_rows", "deviation_histogram", "blend", "difference", "polygon_mask",
            "RegistrationProfile", "save_profile", "load_profile"]
 
@@ -62,6 +63,30 @@ def load_target(path: str | Path):
         names = [d["name"] for d in header.get("buffers", [])]
         buffers = [np.asarray(data[f"buffer_{n}"]) for n in names]
     return LayerTarget.from_message(header, buffers)
+
+
+def load_height_map(path: str | Path) -> tuple[np.ndarray, tuple[float, float], str]:
+    """Read a height map for the surface panel (MI-94): ``(height_um, pixel_um (y, x), source)``.
+
+    ``.npz`` with ``height_um`` and ``pixel_um`` (e.g. an export of a converted layer, or of the
+    confocal software converted to µm), read without pickle.
+
+    Raises
+    ------
+    ValueError
+        If a key is missing; heights must be given in µm with the pixel size (no guessing).
+    """
+    path = Path(path)
+    with np.load(path, allow_pickle=False) as data:
+        missing = {"height_um", "pixel_um"} - set(data.files)
+        if missing:
+            raise ValueError(f"{path.name}: missing {sorted(missing)}; a height map needs "
+                             "'height_um' (µm) and 'pixel_um' (y, x in µm)")
+        height = np.asarray(data["height_um"], dtype=float)
+        pixel = tuple(float(v) for v in np.atleast_1d(data["pixel_um"]))
+    if len(pixel) == 1:
+        pixel = (pixel[0], pixel[0])
+    return height, pixel, str(path)
 
 
 # --------------------------------------------------------------------------- deviation view

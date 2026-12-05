@@ -126,6 +126,7 @@ def test_main_window(qtbot, tmp_path):
     win = MiraWindow(session_path=tmp_path / "s.json",
                      settings=QSettings(str(tmp_path / "s.ini"), QSettings.IniFormat))
     qtbot.addWidget(win)
-    assert [win.tabs.tabText(i) for i in range(win.tabs.count())] == ["Deviation", "Registration"]
+    assert [win.tabs.tabText(i) for i in range(win.tabs.count())] == ["Deviation", "Registration",
+                                                                      "Surface"]
     assert {"experiment", "log"} <= set(win.docks)
     assert win.file_menu.actions()[0].text() == "&Open experiment file…"
