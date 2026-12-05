@@ -214,15 +214,6 @@ The colleague allowed reuse of his code: Albameasure `phase_comparison_panel`, C
 `Code/Output_Software/80_Optimum_und_V0_Plan.md` §2.3), adapted by the rules of `70_Programmierung_Design.md` §3 and
 never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mira` never imports Qt.
 
-- [ ] MI-90: Design `mira.gui` (GUI-E3) [phase: G]
-  - Priority: medium
-  - Size: S
-  - Depends on: OffAxisHolo L0
-  - Done when: `docs/gui/DESIGN.md` covers the embeddable views (Registration Inspector, Deviation Viewer, later
-    Surface and Statistics) and the small standalone program `mira-gui`; data sources (files, `experiment.h5` through
-    `ExperimentFile`, remote through DHMConnect when embedded on the Work-PC, GUI-E2); the `nfqt` blocks; the
-    templates of the colleague and what is changed; the maintainer has approved it (`Status: approved <date>`).
-
 - [ ] MI-91: Package skeleton `mira.gui` [phase: G]
   - Priority: medium
   - Size: S
@@ -266,6 +257,15 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 
 ## Blocked
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
+- [ ] MI-90: Design `mira.gui` (GUI-E3) [phase: G]
+  - Priority: medium
+  - Size: S
+  - Depends on: OffAxisHolo L0
+  - Done when: `docs/gui/DESIGN.md` covers the embeddable views (Registration Inspector, Deviation Viewer, later
+    Surface and Statistics) and the small standalone program `mira-gui`; data sources (files, `experiment.h5` through
+    `ExperimentFile`, remote through DHMConnect when embedded on the Work-PC, GUI-E2); the `nfqt` blocks; the
+    templates of the colleague and what is changed; the maintainer has approved it (`Status: approved <date>`).
+  - Status 2026-12-05: design written (`docs/gui/DESIGN.md`, decisions M-G1–M-G7 in §11). Blocked by: waiting for maintainer approval (and OffAxisHolo L0).
 
 ## Done
 - [x] MI-74: Zernike decomposition of error maps — 2026-12-04 — `mira.analysis.wavefront.zernike_analysis` wraps `offaxisholo.analysis.zernike_decompose` (structure or masked map on the unit disc, named coefficients, variance share, residual RMS, optional `structure.statistics`); `plot_zernike_modes` bar chart; synthetic tests find defocus / astigmatism within 0.02 — commits: `aaa4c75`, `e8895cf`.
