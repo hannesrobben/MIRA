@@ -562,3 +562,13 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** none (documentation only)
 - **Commits:** `cf83a06` docs(gui): approve the GUI design with the maintainer's decisions [MI-90]
 - **Follow-ups:** MI-98 can start now; MI-91 after nfqt
+
+### 2026-12-05 13:38 CET — [MI-98] Typed EvaluationSettings with UI metadata
+- **Status:** done
+- **Changes:**
+  - `src/mira/ui_meta.py`, `src/mira/settings.py` (new)
+  - `tests/test_ui_meta.py` (new)
+  - `TODO.md`: MI-98 moved to Done
+- **Tests:** tests/test_ui_meta.py → 8 passed, 1 skipped (nanofactorysystem not installed in the GUI venv)
+- **Commits:** a6ad79e 15a4088 
+- **Follow-ups:** MI-91 / MI-92 / MI-93 forms use it
