@@ -55,3 +55,29 @@ def test_ecc_motion_names_exist_in_opencv():
 
     for name in ECCRefinement._MOTION.values():
         assert isinstance(getattr(cv2, name), int)
+
+
+def test_import_mira_loads_no_qt():
+    """``import mira`` and ``import mira.gui`` load no Qt (MI-91)."""
+    loaded = _modules_after("import mira, mira.api, mira.settings, mira.gui")
+    assert not loaded & {"PySide6", "pyqtgraph", "nfqt", "PyQt5", "PyQt6"}
+
+
+def test_core_never_imports_the_gui():
+    """Only mira.gui may import mira.gui, Qt or nfqt."""
+    import ast
+    from pathlib import Path
+
+    src = Path(__file__).resolve().parents[1] / "src" / "mira"
+    gui_only = ("mira.gui", "PySide6", "pyqtgraph", "nfqt")
+    for path in src.rglob("*.py"):
+        if "gui" in path.relative_to(src).parts:
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                names = [node.module]
+            for name in names:
+                assert not name.startswith(gui_only), f"{path.name} imports {name}"
