@@ -1,6 +1,6 @@
 # MIRA GUI — design (MI-90)
 
-Status: draft 2026-12-05 — waiting for maintainer approval (open points M-G1–M-G7 in §11)
+Status: approved 2026-12-05 (maintainer; decisions M-G1–M-G7 in §11, they win over the text where they differ)
 
 Todo: MI-90. Follow-ups: MI-91 (skeleton), MI-92 (Registration Inspector), MI-93 (Deviation Viewer), MI-94 (surface
 panel), MI-95 (EXE); nanofactorysystem T199 embeds the views. Builds on the OffAxisHolo GUI design
@@ -155,12 +155,12 @@ MI-95. Depends on `nfqt` (OffAxisHolo L10).
 
 ## 11. Decisions for the maintainer
 
-| ID | Question | Proposal |
-|---|---|---|
-| M-G1 | Scope of stage 1 | Deviation Viewer and Registration Inspector; surface in stage 2, statistics workbench only after MI-04 |
-| M-G2 | Order inside stage 1 | Deviation Viewer before Registration Inspector (MI-93 before MI-92) |
-| M-G3 | Control-point registration result | stored as an explicit override with residuals next to the automatic result (in the snapshot / `/analysis`), never replacing it silently |
-| M-G4 | Typed settings for `evaluate_layer` | new todo `EvaluationSettings` dataclass with metadata before MI-92 / MI-93 |
-| M-G5 | Height domain | offered only when the optics (Δn) are given explicitly; otherwise phase only |
-| M-G6 | Embedded recomputation | stage 1 embedded views only display stored results; a remote MIRA call through DHMConnect becomes a later todo |
-| M-G7 | Main window | one window with tabs per view and a browser dock (§4), like the OffAxisHolo GUI |
+| ID | Question | Proposal | Decision |
+|---|---|---|---|
+| M-G1 | Scope of stage 1 | Deviation Viewer and Registration Inspector; surface in stage 2, statistics workbench only after MI-04 | as proposed |
+| M-G2 | Order inside stage 1 | Deviation Viewer before Registration Inspector (MI-93 before MI-92) | as proposed |
+| M-G3 | Control-point registration result | stored as an explicit override with residuals next to the automatic result (in the snapshot / `/analysis`), never replacing it silently | when the automatic registration fails, a **manual mode** lets the user try filters and methods with adjustable parameters and save a working setting as a profile; if no filter works, the user sets points that form a polygon around the structure (manual identification of the structure / mask); every manual result is marked `manual` and stored next to the automatic one (MI-99) |
+| M-G4 | Typed settings for `evaluate_layer` | new todo `EvaluationSettings` dataclass with metadata before MI-92 / MI-93 | new todo (MI-98); the settings and their UI metadata keys are interchangeable across OffAxisHolo, nanofactorysystem and MIRA, and new settings can be added later without changing the GUI |
+| M-G5 | Height domain | offered only when the optics (Δn) are given explicitly; otherwise phase only | Δn from the material registry snapshot of the experiment; replaceable in the GUI (source shown) when the wrong material was entered; the change is stored with the result |
+| M-G6 | Embedded recomputation | stage 1 embedded views only display stored results; a remote MIRA call through DHMConnect becomes a later todo | as proposed |
+| M-G7 | Main window | one window with tabs per view and a browser dock (§4), like the OffAxisHolo GUI | as proposed |
