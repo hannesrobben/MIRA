@@ -572,3 +572,40 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** tests/test_ui_meta.py → 8 passed, 1 skipped (nanofactorysystem not installed in the GUI venv)
 - **Commits:** a6ad79e 15a4088 
 - **Follow-ups:** MI-91 / MI-92 / MI-93 forms use it
+
+### 2026-12-05 13:46 CET — [MI-91] Package skeleton mira.gui
+- **Status:** done
+- **Changes:**
+  - `pyproject.toml`, `src/mira/gui/{__init__,__main__,app,data}.py`, `panels/__init__.py` (new)
+  - `tests/test_import_hygiene.py`, `tests/gui/*` (new)
+  - `TODO.md`: MI-91 moved to Done
+- **Tests:** full suite in the GUI venv: 229 passed, 63 skipped, 1 xfailed (MIRA GUI tests 17 passed)
+- **Commits:** `4d81b87` `06b624b` `845c588` `f75c134` 
+- **Follow-ups:** MI-94 after MI-85, MI-95
+
+### 2026-12-05 13:46 CET — [MI-93] Deviation Viewer
+- **Status:** done
+- **Changes:**
+  - `src/mira/gui/panels/deviation.py` (new)
+  - `TODO.md`: MI-93 moved to Done
+- **Tests:** full suite in the GUI venv: 229 passed, 63 skipped, 1 xfailed (MIRA GUI tests 17 passed)
+- **Commits:** `4d81b87` `06b624b` `845c588` `f75c134` 
+- **Follow-ups:** –
+
+### 2026-12-05 13:46 CET — [MI-92] Registration Inspector
+- **Status:** done
+- **Changes:**
+  - `src/mira/gui/panels/registration.py` (new)
+  - `TODO.md`: MI-92 moved to Done
+- **Tests:** full suite in the GUI venv: 229 passed, 63 skipped, 1 xfailed (MIRA GUI tests 17 passed)
+- **Commits:** `4d81b87` `06b624b` `845c588` `f75c134` 
+- **Follow-ups:** –
+
+### 2026-12-05 13:46 CET — [MI-99] Manual registration mode with saved profiles and polygon fallback
+- **Status:** done
+- **Changes:**
+  - `src/mira/gui/panels/registration.py`, `src/mira/gui/data.py`
+  - `TODO.md`: MI-99 moved to Done
+- **Tests:** full suite in the GUI venv: 229 passed, 63 skipped, 1 xfailed (MIRA GUI tests 17 passed)
+- **Commits:** `4d81b87` `06b624b` `845c588` `f75c134` 
+- **Follow-ups:** –

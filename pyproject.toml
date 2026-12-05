@@ -45,6 +45,9 @@ dependencies = [
     "scikit-learn",
 ]
 
+[project.scripts]
+mira-gui = "mira.gui:main"
+
 [project.optional-dependencies]
 # Plotting (mira.visualization and the plot_* methods of StructureProcessor).
 viz = [
@@ -58,6 +61,12 @@ analysis = [
 # Reading / writing products in experiment.h5 (LayerProduct.from_h5 / to_h5).
 io = [
     "h5py",
+]
+# GUI (mira.gui, GUI-E3): PySide6 + pyqtgraph; the shared Qt blocks nfqt are installed by hand
+# from Code/nfqt (not on PyPI).
+gui = [
+    "PySide6>=6.10",
+    "pyqtgraph>=0.13.7",
 ]
 dev = [
     "mira[viz,analysis,io]",
