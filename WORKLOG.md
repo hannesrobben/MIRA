@@ -544,3 +544,12 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** `pytest tests/test_zernike_psd.py tests/test_import_hygiene.py`: 12 passed (`import mira` stays free of matplotlib).
 - **Commits:** `89df846` feat(analysis): add the radial PSD of maps as a wrapper of OffAxisHolo [MI-75], `aaa4c75` feat(analysis): add the Zernike decomposition of maps as a wrapper [MI-74], `e8895cf` feat(visualization): plot Zernike modes and radial PSDs [MI-74, MI-75], plus this docs(todo) commit.
 - **Follow-ups:** Structure and ImageData keep their pixel size as (x, y); the wrappers turn it into (y, x). The publication analysis is not touched (no MI-04 regression needed).
+
+### 2026-12-05 11:45 CET — [MI-90] Design `mira.gui`
+- **Status:** partial (design written, waiting for maintainer approval)
+- **Changes:**
+  - `docs/gui/DESIGN.md` (new): views, main window, architecture, embedding, templates, open points M-G1–M-G7
+  - `TODO.md`: MI-90 moved to Blocked (waiting for approval)
+- **Tests:** none (documentation only)
+- **Commits:** `07eb061` docs(gui): add the design of the MIRA GUI [MI-90]
+- **Follow-ups:** approval; proposed new todo for typed `EvaluationSettings` (M-G4) after the decision
