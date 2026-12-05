@@ -609,3 +609,14 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** full suite in the GUI venv: 229 passed, 63 skipped, 1 xfailed (MIRA GUI tests 17 passed)
 - **Commits:** `4d81b87` `06b624b` `845c588` `f75c134` 
 - **Follow-ups:** –
+
+### 2026-12-05 18:05 CET — [MI-85] Surface metrology mira.surface
+- **Status:** done
+- **Changes:**
+  - `src/mira/surface.py` (new): `fill_holes_laplace`, `remove_form`, `gaussian_filter`, `separate`, `areal_parameters`, `areal_psd`, `circular_roi`
+  - `tests/test_surface.py` (new): analytic tests (sine parameters, filter transmission at 0.5 / 1 / 2 λc, Parseval with and without mask, exact form fits, harmonic hole filling)
+  - `CLAUDE.md`: architecture entry
+  - `TODO.md`: MI-85 to Done
+- **Tests:** `tests/test_surface.py` + `tests/test_import_hygiene.py` 24 passed
+- **Commits:** `a387ce9` feat(surface): add ISO areal surface metrology for height maps [MI-85]
+- **Follow-ups:** MI-94 (surface panel) can start. Integration note: compare Sa / Sq of one confocal measurement with the instrument software at the same λs / λc.
