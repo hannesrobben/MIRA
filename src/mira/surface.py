@@ -43,6 +43,8 @@ __all__ = [
     "ALPHA",
     "FormFit",
     "SurfaceBands",
+    "SurfaceResult",
+    "analyse",
     "areal_parameters",
     "areal_psd",
     "circular_roi",
@@ -331,3 +333,81 @@ def areal_psd(z, pixel_um: Sequence[float], *, mask=None) -> tuple[np.ndarray, n
     fy = np.fft.fftshift(np.fft.fftfreq(ny, py))
     fx = np.fft.fftshift(np.fft.fftfreq(nx, px))
     return fy, fx, np.fft.fftshift(psd)
+
+
+# ---------------------------------------------------------------------------------- pipeline
+@dataclass
+class SurfaceResult:
+    """Result of :func:`analyse`: every intermediate surface, the parameters per band and the PSD."""
+
+    height_um: np.ndarray = field(repr=False)
+    valid: np.ndarray = field(repr=False)
+    filled: np.ndarray = field(repr=False)
+    form: Optional[FormFit]
+    bands: SurfaceBands = field(repr=False)
+    parameters: dict
+    psd_freq_per_um: np.ndarray = field(repr=False)
+    psd_um4: np.ndarray = field(repr=False)
+    settings: dict = field(default_factory=dict)
+
+
+def analyse(z, pixel_um: Sequence[float], *, mask=None, fill_holes: bool = True, form: Optional[str] = "plane",
+            degree: int = 2, s_um: Optional[float] = None, l_um: Optional[float] = None,
+            roi: str = "full", roi_radius_fraction: float = 1.0, n_bins: int = 48) -> SurfaceResult:
+    """Hole filling → form removal → S / L filter → parameters per band and radial PSD.
+
+    Parameters
+    ----------
+    z : array_like
+        Height map in µm (NaN = invalid).
+    pixel_um : sequence of float
+        Pixel size ``(y, x)``.
+    mask : array_like of bool, optional
+        Valid pixels in addition to the finite values.
+    fill_holes : bool
+        Fill invalid pixels by :func:`fill_holes_laplace` before filtering; filled pixels never enter
+        the parameters.
+    form : {"plane", "polynomial", "sphere", None}
+        Form removed before filtering (None keeps the form).
+    degree : int
+        Polynomial degree.
+    s_um, l_um : float, optional
+        Nesting indices of the S and L filter.
+    roi : {"full", "circle"}
+        Evaluation region; ``"circle"``: centred disc with ``roi_radius_fraction`` of the largest radius.
+    n_bins : int
+        Radial PSD bins.
+
+    Returns
+    -------
+    SurfaceResult
+        ``parameters`` maps ``"primary"``, ``"waviness"``, ``"roughness"`` to :func:`areal_parameters`.
+    """
+    from .noise import radial_psd
+
+    z = np.asarray(z, float)
+    valid = _mask(z, mask)
+    region = valid.copy()
+    if roi == "circle":
+        region &= circular_roi(z.shape, radius_px=roi_radius_fraction * min(z.shape) / 2.0)
+    elif roi != "full":
+        raise ValidationError(f"roi must be 'full' or 'circle'; got {roi!r}.")
+    if not region.any():
+        raise ValidationError("no valid pixel in the evaluation region.")
+    if fill_holes:
+        filled, _ = fill_holes_laplace(z, valid)
+        filter_mask = None
+    else:
+        filled, filter_mask = np.where(valid, z, np.nan), valid
+    fit = None
+    if form is not None:
+        filled, fit = remove_form(filled, pixel_um, kind=form, degree=degree, mask=region)
+    bands = separate(filled, pixel_um, s_um=s_um, l_um=l_um, mask=filter_mask)
+    parameters = {name: areal_parameters(values, region & np.isfinite(values))
+                  for name, values in (("primary", bands.primary), ("waviness", bands.waviness),
+                                       ("roughness", bands.roughness))}
+    freq, psd = radial_psd(np.where(region, bands.primary, 0.0), pixel_um, region, n_bins=n_bins,
+                           detrend="piston")
+    settings = {"fill_holes": fill_holes, "form": form, "degree": degree, "s_um": s_um, "l_um": l_um,
+                "roi": roi, "roi_radius_fraction": roi_radius_fraction, "pixel_um": [float(v) for v in pixel_um]}
+    return SurfaceResult(z, region, filled, fit, bands, parameters, freq, psd, settings)

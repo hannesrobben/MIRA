@@ -5,11 +5,11 @@ import importlib
 
 import pytest
 
-from mira.settings import EvaluationSettings, RegistrationSettings
+from mira.settings import EvaluationSettings, RegistrationSettings, SurfaceSettings
 from mira.ui_meta import COUNT_UNITS, UI_KEYS, UNIT_SUFFIXES, field_ui, ui, ui_field
 from mira.utils.exceptions import ValidationError
 
-FRONTS = (EvaluationSettings, RegistrationSettings)
+FRONTS = (EvaluationSettings, RegistrationSettings, SurfaceSettings)
 
 
 def test_ui_checks_keys_and_units():
@@ -91,3 +91,14 @@ def test_new_setting_needs_only_a_field():
 
     assert field_ui(Extended)["smoothing_um"]["unit"] == "µm"
     assert Extended.from_mapping({"smoothing_um": 1.0}).to_mapping() == {"smoothing_um": 1.0}
+
+
+def test_surface_settings_round_trip_and_validation():
+    mapping = {"fill_holes": False, "form": None, "degree": 3, "s_um": 0.8, "l_um": 25.0,
+               "roi": "circle", "roi_radius_fraction": 0.9}
+    settings = SurfaceSettings.from_mapping(mapping).validate()
+    assert settings.to_mapping() == mapping
+    for bad in ({"s_um": 5.0, "l_um": 2.0}, {"roi": "square"}, {"form": "cone"}, {"l_um": -1.0},
+                {"roi_radius_fraction": 0.0}):
+        with pytest.raises(ValidationError):
+            SurfaceSettings.from_mapping(bad).validate()
