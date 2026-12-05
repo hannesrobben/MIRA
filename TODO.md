@@ -185,20 +185,6 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
     (`min_size` → `max_size`, which removes objects smaller than **or equal to** the value, so pass
     `min_size - 1`); the MI-04 regression shows unchanged numbers.
 
-- [ ] MI-85: Surface metrology `mira.surface` (ISO 16610-61, ISO 25178-2) (D12 of the review of 2026-12-02, P6) [phase: A]
-  - Priority: medium
-  - Size: L
-  - Depends on: –
-  - Background: the colleague's ConfocalStudio separates waviness and roughness with a hard FFT band split. That is
-    not the Gaussian areal filter of ISO 16610-61, so its numbers are not comparable with commercial instruments.
-    Worth taking over from it: Laplace hole filling, form fit, PSD normalisation, a circular ROI instead of the largest
-    rectangle.
-  - Done when: form removal (plane, sphere, polynomial), the ISO 16610-61 Gaussian filter (S and L filter with the
-    nesting index in µm, edge handling documented), Laplace hole filling with a mask of filled pixels, the areal
-    parameters Sa, Sq, Sz, Ssk, Sku (ISO 25178-2) and an areal PSD with documented normalisation (Parseval check);
-    each checked against a reference implementation or analytic test surfaces; `import mira` stays free of
-    matplotlib and OpenCV.
-
 - [ ] MI-86: Formula audit for the publication regression (review of 2026-12-02) [phase: A]
   - Priority: low
   - Size: S
@@ -235,6 +221,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 ## Blocked
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 ## Done
+- [x] MI-85: Surface metrology `mira.surface` (ISO 16610-61, ISO 25178-2) — 2026-12-05 — Laplace hole filling with filled mask, form removal (plane, polynomial, sphere), ISO 16610-61 Gaussian S / L filters (normalised convolution at borders and holes, documented), Sa/Sq/Sp/Sv/Sz/Ssk/Sku and a Parseval-normalised areal PSD, all checked on analytic surfaces; MI-94 is unblocked — commits: `a387ce9`.
 - [x] MI-99: Manual registration mode with saved profiles and polygon fallback (found during MI-90) — 2026-12-05 — manual mode in the Registration Inspector: settings tries kept as a separate `manual` result, named profiles (`RegistrationProfile`, never overwritten), polygon on A → manual structure mask; the computation stays in `mira.register` — commits: `4d81b87` `06b624b` `845c588` `f75c134` .
 - [x] MI-92: Registration Inspector — 2026-12-05 — `panels/registration.py`: A / B overlay with blend and difference, automatic `register_pair` result, control-point pairs by click with residual vectors, RMS and outliers, manual fallback (MI-99), export with method / limitations — commits: `4d81b87` `06b624b` `845c588` `f75c134` .
 - [x] MI-93: Deviation Viewer — 2026-12-05 — `panels/deviation.py`: deviation map with ±k·σ classes, coverage, histogram and per-segment table of a `DeviationReport`, linked with target and measurement, `EvaluationSettings` form, n_structure override (M-G5), export — commits: `4d81b87` `06b624b` `845c588` `f75c134` .
