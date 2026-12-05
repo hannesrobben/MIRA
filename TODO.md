@@ -214,41 +214,6 @@ The colleague allowed reuse of his code: Albameasure `phase_comparison_panel`, C
 `Code/Output_Software/80_Optimum_und_V0_Plan.md` §2.3), adapted by the rules of `70_Programmierung_Design.md` §3 and
 never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mira` never imports Qt.
 
-- [ ] MI-91: Package skeleton `mira.gui` [phase: G]
-  - Priority: medium
-  - Size: S
-  - Depends on: MI-90, OffAxisHolo L10 (`nfqt`)
-  - Done when: extra `[gui]`, entry point `mira-gui` with main window, file open and log dock; an import-hygiene test
-    shows that `import mira` loads no Qt; smoke tests with `pytest-qt` offscreen, skipped without the extra.
-
-- [ ] MI-92: Registration Inspector [phase: G]
-  - Priority: medium
-  - Size: M
-  - Depends on: MI-91, MI-23
-  - Template: Albameasure `phase_comparison_panel`.
-  - Done when: A / B overlay with blend and difference, the automatic registration result, control-point pairs set
-    by click with residual vectors, RMS and outliers visible; manual fallback; export of the transform with metadata
-    (`method`, `limitations`).
-
-- [ ] MI-99: Manual registration mode with saved profiles and polygon fallback (found during MI-90) [phase: G]
-  - Priority: medium
-  - Size: M
-  - Depends on: MI-92, MI-98
-  - Decided 2026-12-05 (maintainer, MI-90 M-G3).
-  - Done when: in the Registration Inspector the user switches to a manual mode, tries the available detection /
-    registration filters and methods with adjustable parameters (forms from MI-98) and sees the result at once;
-    a working setting is saved as a named profile and can be reused; if no filter works, the user sets points that
-    form a polygon around the structure, which becomes its mask (manual identification); every manual result is
-    marked `manual` with its profile or polygon and stored next to the automatic result, never replacing it
-    silently; the computation stays in the core (pure functions), the GUI only collects the inputs.
-
-- [ ] MI-93: Deviation Viewer [phase: G]
-  - Priority: medium
-  - Size: M
-  - Depends on: MI-91, MI-52, MI-54
-  - Done when: deviation map with ±k·σ classes in colour, coverage, histogram and the per-segment table of a
-    `DeviationReport`, linked with target and measurement views; export.
-
 - [ ] MI-94: Surface panel [phase: G]
   - Priority: low
   - Size: M
@@ -270,6 +235,10 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 ## Blocked
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 ## Done
+- [x] MI-99: Manual registration mode with saved profiles and polygon fallback (found during MI-90) — 2026-12-05 — manual mode in the Registration Inspector: settings tries kept as a separate `manual` result, named profiles (`RegistrationProfile`, never overwritten), polygon on A → manual structure mask; the computation stays in `mira.register` — commits: `4d81b87` `06b624b` `845c588` `f75c134` .
+- [x] MI-92: Registration Inspector — 2026-12-05 — `panels/registration.py`: A / B overlay with blend and difference, automatic `register_pair` result, control-point pairs by click with residual vectors, RMS and outliers, manual fallback (MI-99), export with method / limitations — commits: `4d81b87` `06b624b` `845c588` `f75c134` .
+- [x] MI-93: Deviation Viewer — 2026-12-05 — `panels/deviation.py`: deviation map with ±k·σ classes, coverage, histogram and per-segment table of a `DeviationReport`, linked with target and measurement, `EvaluationSettings` form, n_structure override (M-G5), export — commits: `4d81b87` `06b624b` `845c588` `f75c134` .
+- [x] MI-91: Package skeleton `mira.gui` — 2026-12-05 — extra `[gui]`, entry point `mira-gui`, `MiraWindow` (nfqt `AppWindow`) with file open, browser and log dock; import-hygiene tests (no Qt in `import mira`, core never imports the GUI); offscreen smoke tests skipped without the extra — commits: `4d81b87` `06b624b` `845c588` `f75c134` .
 - [x] MI-98: Typed `EvaluationSettings` with UI metadata, interchangeable across the three libraries (found during MI-90) — 2026-12-05 — `mira.ui_meta` (same keys / units as offaxisholo K26 and nanofactorysystem T186) and `mira.settings` (`EvaluationSettings` for `evaluate_layer`, `RegistrationSettings` for `register_pair`; exact round trip, unknown keys kept, no invented defaults); test of the identical key set when the other packages are installed — commits: `a6ad79e` `15a4088` .
 - [x] MI-90: Design `mira.gui` — 2026-12-05 — `docs/gui/DESIGN.md` approved by the maintainer with decisions M-G1–M-G7 (manual registration mode with saved profiles and polygon fallback → MI-99; shared typed settings → MI-98; Δn from the material snapshot, replaceable); MI-91 can start after `nfqt` — commits: see branch `docs/gui-design-approval`.
 - [x] MI-74: Zernike decomposition of error maps — 2026-12-04 — `mira.analysis.wavefront.zernike_analysis` wraps `offaxisholo.analysis.zernike_decompose` (structure or masked map on the unit disc, named coefficients, variance share, residual RMS, optional `structure.statistics`); `plot_zernike_modes` bar chart; synthetic tests find defocus / astigmatism within 0.02 — commits: `aaa4c75`, `e8895cf`.
