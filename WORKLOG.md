@@ -553,3 +553,12 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** none (documentation only)
 - **Commits:** `07eb061` docs(gui): add the design of the MIRA GUI [MI-90]
 - **Follow-ups:** approval; proposed new todo for typed `EvaluationSettings` (M-G4) after the decision
+
+### 2026-12-05 12:54 CET — [MI-90] Approve the GUI design
+- **Status:** done
+- **Changes:**
+  - `docs/gui/DESIGN.md`: status approved 2026-12-05 12:54 CET, decisions recorded
+  - `TODO.md`: MI-90 moved to Done; new MI-98 (shared typed settings), MI-99 (manual registration mode)
+- **Tests:** none (documentation only)
+- **Commits:** `cf83a06` docs(gui): approve the GUI design with the maintainer's decisions [MI-90]
+- **Follow-ups:** MI-98 can start now; MI-91 after nfqt
