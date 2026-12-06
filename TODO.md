@@ -121,6 +121,19 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
 
 ### Phase 3 — Speckle fusion
 
+- [ ] MI-103: Align the speckle fusion with the OffAxisHolo kernel (found during OffAxisHolo P22) [phase: 3]
+  - Priority: low
+  - Size: M
+  - Depends on: OffAxisHolo P22 (done 2026-12-06), P23 (real data, protocol D)
+  - Background: the maintainer moved the speckle fusion of one structure on one pixel grid into OffAxisHolo
+    (`offaxisholo.reconstruction.speckle_fusion`: two-stage sub-pixel registration, piston / tilt, complex mean),
+    because it is needed there more. MIRA MI-30 (`MosaicConfig.fusion()`) stays for groups with stage positions.
+    Two implementations of the same step must not drift apart.
+  - Done when: a parity test runs both on the same synthetic set (9 positions, known shifts, camera-fixed speckle)
+    and documents the differences (registration with stage prior vs. correlation only, border band, weights), or
+    `mira.mosaic` imports the OffAxisHolo kernel for the shift / piston step (optional import; MIRA must work without
+    `offaxisholo`); decision on which one in the todo before the code.
+
 ### Phase 4 — Stitching
 
 ### Phase 5 — Target comparison
