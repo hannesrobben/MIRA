@@ -29,12 +29,10 @@ The end-to-end check on the stored publication data is MI-04 (data with the main
 | F13 | ICC(1,1), ICC(2,1), ICC(3,1) | Shrout & Fleiss 1979 from the two-way ANOVA table, CI and F test | `mira.analysis.reliability:compute_icc` | `tests/test_reliability_reference.py::test_matches_pingouin` |
 | F14 | ICC reference example | Shrout & Fleiss table 2 values | `mira.analysis.reliability:compute_icc` | `tests/test_reliability_reference.py::test_shrout_fleiss_example` |
 | F15 | Gradient magnitude | \|∇h\| = √((∂h/∂x)² + (∂h/∂y)²), per metre | `mira.analysis.topology:compute_gradient_magnitude` | `tests/test_topology_units.py::test_gradient_is_per_metre` |
-| F16 | Curvature | Laplacian / mean curvature of h with pixel size in metres (unit check only) | `mira.analysis.topology:compute_curvature` | `tests/test_topology_units.py::test_implausible_pixel_size_is_rejected` |
+| F16 | Curvature | ∇²h = ∂²h/∂x² + ∂²h/∂y², per m² (pixel size in metres) | `mira.analysis.topology:compute_curvature` | `tests/test_topology_units.py::test_curvature_of_a_paraboloid` |
 | F17 | Radial PSD | Parseval-normalised 2D periodogram, radially averaged, 1/µm | `mira.analysis.spectral:radial_psd_analysis` | `tests/test_zernike_psd.py::test_psd_equals_the_minimal_mira_implementation_on_a_masked_map` |
 | F18 | Zernike decomposition | least squares on Noll-normalised Z_j over the masked disc | `mira.analysis.wavefront:zernike_analysis` | `tests/test_zernike_psd.py::test_zernike_finds_defocus_and_astigmatism_on_a_structure` |
 
 ## Gaps
 
-- F16 is checked for its units only; a number test on an analytic surface (e.g. a paraboloid with known
-  curvature) is still missing.
 - The default refractive index 1.52 now warns (MI-82); the publication scripts must pass it explicitly.
