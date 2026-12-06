@@ -21,6 +21,12 @@ from .plotter_2d import (
     visualize_corners,
     visualize_edges,
 )
+from .style import PlotStyle, resolve_style
+from .visualization_debug import (
+    DetectionDebugResult,
+    plot_detection_debug,
+    plot_processor_debug,
+)
 from .plotter_3d import (
     create_interactive_plot,
     export_3d_visualization,
@@ -45,6 +51,12 @@ __all__ = [
     "DualProfileResult",
     "plot_bland_altman",
     "BlandAltmanResult",
+    # style and debug plots
+    "PlotStyle",
+    "resolve_style",
+    "plot_detection_debug",
+    "plot_processor_debug",
+    "DetectionDebugResult",
     # 3D plotting
     "plot_surface",
     "plot_structure_3d",

@@ -15,6 +15,15 @@ from matplotlib.colors import ListedColormap
 from ..core.image import ImageData
 from ..core.structure import Structure
 from ..utils.exceptions import VisualizationError
+from .style import (
+    PlotStyle,
+    add_scale_bar,
+    color_limits,
+    finish_figure,
+    resolve_style,
+    style_axes,
+    style_colorbar,
+)
 
 
 def old_plot_image(
@@ -125,24 +134,39 @@ def old_plot_image(
 
 def plot_image(
     image_data: ImageData | np.ndarray,
-    title: str = "Image Data",
-    cmap: str = "viridis",
+    title: str | None = None,
+    cmap: str | None = None,
     ax: plt.Axes | None = None,
-    colorbar: bool = True,
-    scale_bar: bool = False,
+    colorbar: bool | None = None,
+    scale_bar: bool | None = None,
     pixel_size: tuple[float, float] | None = None,
     pixel_size_unit: str = "m",
-    physical_axes: bool = False,
-    clip_percentile: bool = False,
+    physical_axes: bool | None = None,
+    clip_percentile: bool | tuple[float, float] | None = None,
     vmin: float | None = None,
     vmax: float | None = None,
     xlabel: str | None = None,
     ylabel: str | None = None,
     colorbar_label: str | None = None,
+    *,
+    style: PlotStyle | None = None,
+    fontsize: float | None = None,
+    figsize: tuple[float, float] | None = None,
+    dpi: int | None = None,
+    scale_bar_location: str | None = None,
+    scale_bar_color: str | None = None,
+    save_path: str | None = None,
+    show: bool | None = None,
     **kwargs,
 ) -> plt.Figure:
     """
     Plot a 2D image with optional colorbar and scale bar.
+
+    Every setting can be given per call; ``style`` (a
+    :class:`mira.visualization.style.PlotStyle`) bundles them, keyword
+    arguments win over it. Arguments left at None take the value of
+    ``style``, or without a style the defaults title "Image Data", cmap
+    "viridis", colorbar on, scale bar off, pixel axes, no clipping.
 
     Args:
         image_data:        Image data to plot.
@@ -160,7 +184,8 @@ def plot_image(
         physical_axes:     If True, axis ticks show physical coordinates
                            (requires pixel_size).
         clip_percentile:   If True and vmin/vmax are not given, clip colormap
-                           to the 1st and 99th percentile of the data.
+                           to the 1st and 99th percentile of the data; a
+                           (low, high) tuple sets the percentiles.
         vmin:              Explicit minimum value for colormap. Overrides
                            clip_percentile.
         vmax:              Explicit maximum value for colormap. Overrides
@@ -168,6 +193,17 @@ def plot_image(
         xlabel:            Label for the x-axis.
         ylabel:            Label for the y-axis.
         colorbar_label:    Label for the colorbar.
+        style:             Optional PlotStyle with defaults for all settings.
+        fontsize:          Title font size (default 12); axis and colorbar
+                           labels 2 pt, tick labels 4 pt smaller. The old
+                           keyword ``font_size`` still works.
+        figsize:           Figure size when no ``ax`` is given (default (8, 6)).
+        dpi:               Figure resolution (also used when saving).
+        scale_bar_location: "upper left" (default), "upper right",
+                           "lower left" or "lower right".
+        scale_bar_color:   Colour of the scale bar (default white).
+        save_path:         Save the figure to this file.
+        show:              Call ``plt.show()`` at the end.
         **kwargs:          Additional arguments passed to imshow.
 
     Returns:
@@ -177,122 +213,97 @@ def plot_image(
         VisualizationError: If visualization fails.
     """
     try:
+        if "font_size" in kwargs:  # old keyword
+            fontsize = kwargs.pop("font_size") if fontsize is None else fontsize
+        defaults = {
+            "title": "Image Data",
+            "cmap": "viridis",
+            "colorbar": True,
+            "scale_bar": False,
+            "physical_axes": False,
+            "clip_percentile": False,
+            "fontsize": 12.0,
+            "figsize": (8, 6),
+        }
+        style = resolve_style(
+            style,
+            defaults,
+            cmap=cmap,
+            title=title,
+            colorbar=colorbar,
+            scale_bar=scale_bar,
+            physical_axes=physical_axes,
+            clip_percentile=clip_percentile,
+            vmin=vmin,
+            vmax=vmax,
+            xlabel=xlabel,
+            ylabel=ylabel,
+            colorbar_label=colorbar_label,
+            fontsize=fontsize,
+            figsize=figsize,
+            dpi=dpi,
+            scale_bar_location=scale_bar_location,
+            scale_bar_color=scale_bar_color,
+            save_path=save_path,
+            show=show,
+        )
+
         # --- Data extraction ---
         data = image_data.data if isinstance(image_data, ImageData) else image_data
-
         if pixel_size is None and isinstance(image_data, ImageData):
             pixel_size = image_data.pixel_size
-
         ny, nx = data.shape[:2]
 
-        # --- Auto vmin/vmax from percentiles ---
-        if clip_percentile:
-            if vmin is None:
-                vmin = float(np.nanpercentile(data, 1))
-            if vmax is None:
-                vmax = float(np.nanpercentile(data, 99))
+        eff_vmin, eff_vmax = color_limits(data, style)
 
         # --- Physical extent for imshow ---
-        # extent = [left, right, bottom, top] in physical units.
-        # origin='upper' (imshow default) means row 0 is at the top,
-        # so bottom > top in pixel rows; we map accordingly.
+        # extent = [left, right, bottom, top]; origin='upper' keeps row 0 at
+        # the top.
         extent = None
-        if physical_axes and pixel_size is not None:
+        if style.physical_axes and pixel_size is not None:
             dy, dx = pixel_size
-            extent = [0, nx * dx, ny * dy, 0]  # [left, right, bottom, top]
+            extent = [0, nx * dx, ny * dy, 0]
 
         # --- Figure / axes setup ---
         if ax is None:
-            fig, ax = plt.subplots(figsize=(8, 6))
+            fig, ax = plt.subplots(figsize=style.figsize)
         else:
             fig = ax.figure
-
-        if "dpi" in kwargs:
-            dpi_value = kwargs.pop("dpi")
-            fig.set_dpi(dpi_value)
-        font_sz = 12
-        if "font_size" in kwargs:
-            font_sz = kwargs.pop("font_size")
-            plt.tick_params(axis="both", which="major", labelsize=font_sz)
+        if dpi is not None:
+            fig.set_dpi(dpi)
 
         # --- Plot ---
-        im = ax.imshow(data, cmap=cmap, vmin=vmin, vmax=vmax, extent=extent, **kwargs)
-        ax.set_title(title)
+        im = ax.imshow(
+            data, cmap=style.cmap, vmin=eff_vmin, vmax=eff_vmax, extent=extent, **kwargs
+        )
+        ax.set_title(style.title or "")
 
         # --- Axis labels ---
-        if xlabel is not None:
-            ax.set_xlabel(xlabel, fontsize=font_sz)
-        elif physical_axes and pixel_size is not None:
-            ax.set_xlabel(f"x [{pixel_size_unit}]", fontsize=font_sz)
-
-        if ylabel is not None:
-            ax.set_ylabel(ylabel, fontsize=font_sz)
-        elif physical_axes and pixel_size is not None:
-            ax.set_ylabel(f"y [{pixel_size_unit}]", fontsize=font_sz)
+        if style.xlabel is not None:
+            ax.set_xlabel(style.xlabel)
+        elif style.physical_axes and pixel_size is not None:
+            ax.set_xlabel(f"x [{pixel_size_unit}]")
+        if style.ylabel is not None:
+            ax.set_ylabel(style.ylabel)
+        elif style.physical_axes and pixel_size is not None:
+            ax.set_ylabel(f"y [{pixel_size_unit}]")
 
         # --- Colorbar ---
-        if colorbar:
+        if style.colorbar:
             cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-            if colorbar_label is not None:
-                cbar.set_label(colorbar_label, fontsize=font_sz)
-                cbar.ax.tick_params(labelsize=font_sz)
+            style_colorbar(cbar, style.fontsize, style.colorbar_label)
 
-        # --- Scale bar ---
-        if scale_bar and pixel_size is not None:
-            dy, dx = pixel_size
+        # --- Scale bar (rounded to 1, 2 or 5 × 10^n, ~1/5 of the width) ---
+        if style.scale_bar and pixel_size is not None:
+            add_scale_bar(ax, nx * pixel_size[1], pixel_size_unit, style)
 
-            # Image dimensions in physical units
-            img_width_phys = nx * dx
-
-            # Round scale bar length to a "nice" value (~1/5 of image width)
-            raw_length = img_width_phys / 5
-            magnitude = 10 ** np.floor(np.log10(raw_length))
-            scale_length_phys = np.round(raw_length / magnitude) * magnitude
-
-            # Scale bar size in axes coordinates (fraction of image)
-            scale_frac_x = scale_length_phys / img_width_phys  # width as fraction
-            bar_height_frac = 0.012  # thin bar
-            text_gap_frac = 0.025  # gap bar → text
-
-            # Position: bottom-left corner of bar (in axes fraction)
-            bar_x0 = 0.05
-            bar_y0 = 0.92  # near bottom; y-axis in axes coords: 0=bottom, 1=top
-
-            # Use axes.transAxes for coordinate-system independence
-            bar = patches.Rectangle(
-                (bar_x0, bar_y0),
-                scale_frac_x,
-                bar_height_frac,
-                transform=ax.transAxes,
-                linewidth=0,
-                edgecolor="none",
-                facecolor="white",
-                zorder=5,
-            )
-            ax.add_patch(bar)
-
-            # Scale bar label
-            if scale_length_phys >= 1:
-                scale_text = f"{int(scale_length_phys)} {pixel_size_unit}"
-            else:
-                scale_text = f"{scale_length_phys:.2g} {pixel_size_unit}"
-
-            ax.text(
-                bar_x0 + scale_frac_x / 2,
-                bar_y0 - text_gap_frac,  # above the bar (axes coords, y up)
-                scale_text,
-                color="white",
-                transform=ax.transAxes,
-                ha="center",
-                va="bottom",
-                fontsize=font_sz,
-                zorder=6,
-            )
-
+        style_axes(ax, style.fontsize)
         plt.tight_layout()
-        return fig
+        return finish_figure(fig, style)
 
     except Exception as e:
+        if isinstance(e, VisualizationError):
+            raise
         raise VisualizationError(f"Failed to plot image: {e!s}")
 
 
