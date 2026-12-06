@@ -37,3 +37,16 @@ def test_unknown_method_keeps_the_structure_error():
     structure = detect_structure(_image(), pixel_size=(1.0, 1.0))
     with pytest.raises(StructureError, match="Unknown segmentation method"):
         structure.segment((2, 2), method="voronoi")
+
+
+def test_grid_segmentation_of_an_empty_structure_raises():
+    """MI-101: an empty mask is an error, not an empty segment list."""
+    import numpy.ma as ma
+
+    from mira.core.structure import Structure
+    from mira.utils.exceptions import SegmentationError
+
+    empty = Structure(data=ma.masked_array(np.zeros((10, 10)), mask=np.ones((10, 10), bool)),
+                      pixel_size=(1.0, 1.0))
+    with pytest.raises(SegmentationError, match="without pixels"):
+        segment_structure(empty, "grid", (2, 2))
