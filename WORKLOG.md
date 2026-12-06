@@ -701,3 +701,13 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** `tests/test_formula_audit.py` 26 passed
 - **Commits:** `b251447` docs(analysis): add the formula audit of the publication analysis [MI-86]
 - **Follow-ups:** MI-101, MI-102; MI-04 for the stored publication data
+
+### 2026-12-06 12:42 CET — [MI-102] Curvature number test
+- **Status:** done
+- **Changes:**
+  - `tests/test_topology_units.py`: `test_curvature_of_a_paraboloid`
+  - `docs/FORMULA_AUDIT.md`: row F16 points to it, gap removed
+  - `TODO.md`: MI-102 → Done
+- **Tests:** topology units and formula audit: 50 passed
+- **Commits:** `6e18d52` test(topology): check the curvature on an analytic paraboloid [MI-102]
+- **Follow-ups:** none
