@@ -711,3 +711,13 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** topology units and formula audit: 50 passed
 - **Commits:** `6e18d52` test(topology): check the curvature on an analytic paraboloid [MI-102]
 - **Follow-ups:** none
+
+### 2026-12-06 12:43 CET — [MI-101] Empty structure in grid segmentation
+- **Status:** done
+- **Changes:**
+  - `src/mira/processing/segmentation.py`: `SegmentationError` for a structure without pixels; mask via `ma.getmaskarray`
+  - `tests/test_segmentation_paths.py`: test
+  - `TODO.md`: MI-101 → Done
+- **Tests:** full suite 293 passed, 62 skipped, 1 xfailed
+- **Commits:** `bc98d33` fix(segmentation): refuse grid segmentation of an empty structure [MI-101]
+- **Follow-ups:** none
