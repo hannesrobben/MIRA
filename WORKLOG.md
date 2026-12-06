@@ -635,3 +635,13 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** full suite 252 passed, 62 skipped, 1 xfailed
 - **Commits:** `6739e0e` feat(surface): add the analyse pipeline and SurfaceSettings front [MI-94]; `e105f4d` feat(gui): add the Surface panel with ISO filters and PSD limits [MI-94]
 - **Follow-ups:** a direct "height from a layer product" source needs Δn (M-G5) and could come later; check with one real confocal map.
+
+### 2026-12-06 01:03 CET — [MI-95] Build the mira-gui EXE
+- **Status:** partial (test protocol on a PC without Python open)
+- **Changes:**
+  - `tools/exe/mira_gui.py` (new): PyInstaller entry (the relative import of `gui/__main__.py` fails when frozen)
+  - `docs/gui/EXE.md` (new): build procedure, build of 2026-12-06 (PyInstaller 6.22.3, Python 3.14.10, 399 MB, archive SHA-256 `09b1134d…d037`), smoke test, test protocol
+  - `TODO.md`: MI-95 status
+- **Tests:** smoke test: the EXE starts on the build PC and shows the main window after 25 s, no error dialog
+- **Commits:** `72c8617` build(gui): build the mira-gui EXE and record the build [MI-95]
+- **Follow-ups:** test protocol of `docs/gui/EXE.md` on a PC without Python (maintainer); build output in `Code/_exe_build/` (not versioned)
