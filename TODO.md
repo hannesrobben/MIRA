@@ -173,13 +173,19 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
     warning naming the source (`resolve_n_resin`); numbers unchanged (test). Open: the publication scripts (not in
     this repository, MI-04) pass n = 1.52 explicitly; MI-04 regression.
 
-- [ ] MI-86: Formula audit for the publication regression (review of 2026-12-02) [phase: A]
+- [ ] MI-101: Grid segmentation of an empty mask returns no segments silently (found during MI-86) [phase: A]
   - Priority: low
   - Size: S
-  - Depends on: MI-04
-  - Done when: `docs/FORMULA_AUDIT.md` lists every formula of the publication analysis with its equation, code
-    location and the test that checks it (pattern: Deggsign `audit_formulas.py`); a test fails when a listed code
-    location disappears.
+  - Depends on: –
+  - Done when: `segment_by_grid` raises `SegmentationError` for a structure without pixels instead of
+    returning `[]` (repository rule 2), callers checked; the processor path is unchanged for non-empty masks.
+
+- [ ] MI-102: Number test for the curvature of `analysis.topology` (found during MI-86) [phase: A]
+  - Priority: low
+  - Size: S
+  - Depends on: –
+  - Done when: `compute_curvature` is checked on an analytic surface (paraboloid with known curvature, pixel
+    size in metres) and row F16 of `docs/FORMULA_AUDIT.md` points to that test.
 
 ### Phase G — GUI (`mira.gui`, extra `[gui]`, entry point `mira-gui`; GUI-E3)
 
@@ -202,6 +208,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 ## Blocked
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 ## Done
+- [x] MI-86: Formula audit for the publication regression — 2026-12-06 — `docs/FORMULA_AUDIT.md` (18 formulas with equation, code and test) and `tests/test_formula_audit.py` (fails when a listed code location or test disappears; new number tests for F1–F9); gaps → MI-101, MI-102; end-to-end on the publication data stays MI-04 — commits: `b251447`.
 - [x] MI-71: Merge the duplicate segmentation implementations — 2026-12-06 — `Structure.segment()` delegates to `processing.segmentation.segment_structure` (grid shape and method in `info` on both paths, equality test); the processor path (publication analysis) is untouched, so the MI-04 regression cannot change; only the detection debug plot used the old code — commits: `c30643d`, `0a1e7b9`.
 - [x] MI-84: `clean_structure_mask` without the deprecated `min_size` — 2026-12-06 — `max_size = min_size - 1` (fallback to `min_size` on older scikit-image); identical objects removed (test against the former rule on random masks, FutureWarning as error); the MI-04 regression does not exist yet (publication data), the change is exact by construction — commits: `7d09b5f`.
 - [x] MI-100: Plot style and detection debug plot (OffAxisHolo P6, maintainer 2026-12-06) — 2026-12-06 — `mira.visualization.style.PlotStyle` with the field names of OffAxisHolo; `plot_image` takes every setting per call or from a style; `plot_detection_debug` / `plot_processor_debug` show every detection step with threshold, masks, contour, corners, edges, segments and parameters — commits: `a65870a` `724c824` `a7a2da7`.

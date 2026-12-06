@@ -691,3 +691,13 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** segmentation paths, plot style / debug, multilevel detection, processor smoke: 15 passed, 1 xfailed
 - **Commits:** `c30643d` refactor(structure): let Structure.segment use segment_structure [MI-71], `0a1e7b9` docs(claude): one segmentation implementation [MI-71]
 - **Follow-ups:** none (processor path unchanged)
+
+### 2026-12-06 12:41 CET — [MI-86] Formula audit of the publication analysis
+- **Status:** done
+- **Changes:**
+  - `docs/FORMULA_AUDIT.md` (new): 18 formulas with equation, code location and test
+  - `tests/test_formula_audit.py` (new): table check (code and test exist) and number tests for F1–F9
+  - `TODO.md`: MI-86 → Done; new MI-101 (empty mask in grid segmentation), MI-102 (curvature number test)
+- **Tests:** `tests/test_formula_audit.py` 26 passed
+- **Commits:** `b251447` docs(analysis): add the formula audit of the publication analysis [MI-86]
+- **Follow-ups:** MI-101, MI-102; MI-04 for the stored publication data
