@@ -451,6 +451,35 @@ def adaptive_detection(
         raise ProcessingError(f"Adaptive detection failed: {str(e)}")
 
 
+def _remove_small_objects(mask: np.ndarray, min_size: int) -> np.ndarray:
+    """
+    Remove connected objects with fewer than ``min_size`` pixels (MI-84).
+
+    scikit-image 0.26 deprecated ``min_size`` (objects *smaller than* the value
+    are removed) in favour of ``max_size`` (objects *smaller than or equal to*
+    the value are removed); ``max_size = min_size - 1`` gives the same result.
+    Older scikit-image versions get ``min_size``.
+
+    Parameters
+    ----------
+    mask : ndarray of bool
+        Mask to clean.
+    min_size : int
+        Smallest object size that is kept, in pixels.
+
+    Returns
+    -------
+    ndarray of bool
+    """
+    import inspect
+
+    from skimage.morphology import remove_small_objects
+
+    if "max_size" in inspect.signature(remove_small_objects).parameters:
+        return remove_small_objects(mask, max_size=max(int(min_size) - 1, 0))
+    return remove_small_objects(mask, min_size=int(min_size))
+
+
 def clean_structure_mask(
     mask: np.ndarray,
     remove_small: bool = True,
@@ -514,9 +543,7 @@ def clean_structure_mask(
             # Remove small objects if requested
             elif remove_small:
                 try:
-                    from skimage.morphology import remove_small_objects
-
-                    cleaned_mask = remove_small_objects(cleaned_mask, min_size=min_size)
+                    cleaned_mask = _remove_small_objects(cleaned_mask, min_size)
                 except ImportError:
                     # Manual implementation
                     for i in range(1, num_features + 1):

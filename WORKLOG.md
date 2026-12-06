@@ -660,3 +660,13 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** new tests 6 passed; full suite 258 passed, 62 skipped, 1 xfailed. Debug plot checked visually on a rotated two-level square. black not run (not installed in the available venvs). MI-04 regression does not exist yet; the change touches no analysis number (threshold mask identical, tested).
 - **Commits:** `a65870a` refactor(detection): split threshold_level out of threshold_detection [MI-100], `724c824` feat(visualization): add PlotStyle and the detection debug plot [MI-100], `a7a2da7` docs(claude): describe PlotStyle and the detection debug plot [MI-100]
 - **Follow-ups:** integration note for the maintainer: run `plot_processor_debug` on one real DOE image and check the threshold and corner markers; `plot_image_with_profile` and the other plot functions could take `style=` as well (not done, their many arguments already cover the settings).
+
+### 2026-12-06 12:33 CET — [MI-84] remove_small_objects without the deprecated min_size
+- **Status:** done
+- **Changes:**
+  - `src/mira/processing/detection.py`: `_remove_small_objects` (max_size = min_size − 1, fallback for older scikit-image), used by `clean_structure_mask`
+  - `tests/test_clean_mask.py` (new): 2 tests
+  - `TODO.md`: MI-84 → Done
+- **Tests:** `test_clean_mask.py`, `test_processor_regression.py`, `test_mosaic.py`, `test_reliability_reference.py` with `-W error::FutureWarning`: 26 passed, 62 skipped (publication data missing)
+- **Commits:** `7d09b5f` fix(detection): call remove_small_objects without the deprecated min_size [MI-84]
+- **Follow-ups:** confirm with the MI-04 regression once the publication data exist
