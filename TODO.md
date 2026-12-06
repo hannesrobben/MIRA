@@ -177,14 +177,6 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
     error or warning naming the source); the publication scripts pass n = 1.52 explicitly; the MI-04
     regression shows unchanged numbers.
 
-- [ ] MI-84: `clean_structure_mask` uses the deprecated `min_size` of `remove_small_objects` (found during MI-43) [phase: A]
-  - Priority: low
-  - Size: S
-  - Depends on: MI-04
-  - Done when: `processing/detection.clean_structure_mask` calls scikit-image without the `FutureWarning`
-    (`min_size` → `max_size`, which removes objects smaller than **or equal to** the value, so pass
-    `min_size - 1`); the MI-04 regression shows unchanged numbers.
-
 - [ ] MI-86: Formula audit for the publication regression (review of 2026-12-02) [phase: A]
   - Priority: low
   - Size: S
@@ -214,6 +206,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 ## Blocked
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 ## Done
+- [x] MI-84: `clean_structure_mask` without the deprecated `min_size` — 2026-12-06 — `max_size = min_size - 1` (fallback to `min_size` on older scikit-image); identical objects removed (test against the former rule on random masks, FutureWarning as error); the MI-04 regression does not exist yet (publication data), the change is exact by construction — commits: `7d09b5f`.
 - [x] MI-100: Plot style and detection debug plot (OffAxisHolo P6, maintainer 2026-12-06) — 2026-12-06 — `mira.visualization.style.PlotStyle` with the field names of OffAxisHolo; `plot_image` takes every setting per call or from a style; `plot_detection_debug` / `plot_processor_debug` show every detection step with threshold, masks, contour, corners, edges, segments and parameters — commits: `a65870a` `724c824` `a7a2da7`.
 - [x] MI-94: Surface panel — 2026-12-05 — third tab: height map with region and invalid pixels, roughness, parameters per band, radial PSD with 1/λc and 1/λs limits that cannot cross (written back into the `SurfaceSettings` form), export; computation in `mira.surface.analyse` — commits: `6739e0e` `e105f4d`.
 - [x] MI-85: Surface metrology `mira.surface` (ISO 16610-61, ISO 25178-2) — 2026-12-05 — Laplace hole filling with filled mask, form removal (plane, polynomial, sphere), ISO 16610-61 Gaussian S / L filters (normalised convolution at borders and holes, documented), Sa/Sq/Sp/Sv/Sz/Ssk/Sku and a Parseval-normalised areal PSD, all checked on analytic surfaces; MI-94 is unblocked — commits: `a387ce9`.
