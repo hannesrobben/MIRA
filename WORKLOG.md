@@ -645,3 +645,18 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** smoke test: the EXE starts on the build PC and shows the main window after 25 s, no error dialog
 - **Commits:** `72c8617` build(gui): build the mira-gui EXE and record the build [MI-95]
 - **Follow-ups:** test protocol of `docs/gui/EXE.md` on a PC without Python (maintainer); build output in `Code/_exe_build/` (not versioned)
+
+### 2026-12-06 09:22 CET — [MI-100] Plot style and structure detection debug plot
+- **Status:** done
+- **Changes:**
+  - `src/mira/processing/detection.py`: `threshold_level` split out of `threshold_detection` (mask unchanged)
+  - `src/mira/visualization/style.py` (new): `PlotStyle`, `resolve_style` and helpers; field names shared with `offaxisholo.visualization.style`
+  - `src/mira/visualization/plotter_2d.py`: `plot_image` on `PlotStyle` (arguments at None take the style or the old defaults; `font_size` kept)
+  - `src/mira/visualization/visualization_debug.py`: `plot_detection_debug`, `plot_processor_debug`, `DetectionDebugResult`
+  - `src/mira/visualization/__init__.py`: exports
+  - `tests/test_plot_style_debug.py` (new): 6 tests
+  - `CLAUDE.md`: visualization entry
+  - `TODO.md`: MI-100 added as Done
+- **Tests:** new tests 6 passed; full suite 258 passed, 62 skipped, 1 xfailed. Debug plot checked visually on a rotated two-level square. black not run (not installed in the available venvs). MI-04 regression does not exist yet; the change touches no analysis number (threshold mask identical, tested).
+- **Commits:** `a65870a` refactor(detection): split threshold_level out of threshold_detection [MI-100], `724c824` feat(visualization): add PlotStyle and the detection debug plot [MI-100], `a7a2da7` docs(claude): describe PlotStyle and the detection debug plot [MI-100]
+- **Follow-ups:** integration note for the maintainer: run `plot_processor_debug` on one real DOE image and check the threshold and corner markers; `plot_image_with_profile` and the other plot functions could take `style=` as well (not done, their many arguments already cover the settings).
