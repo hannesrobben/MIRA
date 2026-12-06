@@ -85,8 +85,8 @@ def segment_by_grid(
         List of Segment objects, exactly ``rows * cols`` of them
 
     Raises:
-        SegmentationError: If segmentation fails, or if a grid cell holds no
-            structure pixels (MI-80: the mask is not one quadrilateral, e.g. a
+        SegmentationError: If segmentation fails, if the structure has no
+            pixels (MI-101), or if a grid cell holds no structure pixels (MI-80: the mask is not one quadrilateral, e.g. a
             multi-level structure whose lowest level fell below the threshold)
     """
     try:
@@ -96,10 +96,15 @@ def segment_by_grid(
             raise ValidationError("Number of rows and columns must be positive")
 
         # Get structure mask
-        structure_mask = ~structure.data.mask
+        structure_mask = ~ma.getmaskarray(structure.data)
 
         if not np.any(structure_mask):
-            return []
+            # MI-101: no structure pixels (e.g. the detection threshold lies
+            # above the structure); an empty list would hide the failure
+            raise SegmentationError(
+                "Grid segmentation of a structure without pixels: the "
+                "structure mask is empty (check the detection threshold)."
+            )
 
         # Get structure bounds
         height, width = structure.data.shape

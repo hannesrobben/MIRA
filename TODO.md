@@ -173,13 +173,6 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
     warning naming the source (`resolve_n_resin`); numbers unchanged (test). Open: the publication scripts (not in
     this repository, MI-04) pass n = 1.52 explicitly; MI-04 regression.
 
-- [ ] MI-101: Grid segmentation of an empty mask returns no segments silently (found during MI-86) [phase: A]
-  - Priority: low
-  - Size: S
-  - Depends on: –
-  - Done when: `segment_by_grid` raises `SegmentationError` for a structure without pixels instead of
-    returning `[]` (repository rule 2), callers checked; the processor path is unchanged for non-empty masks.
-
 ### Phase G — GUI (`mira.gui`, extra `[gui]`, entry point `mira-gui`; GUI-E3)
 
 The colleague allowed reuse of his code: Albameasure `phase_comparison_panel`, ConfocalStudio `gui` /
@@ -201,6 +194,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 ## Blocked
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 ## Done
+- [x] MI-101: Grid segmentation of an empty mask — 2026-12-06 — `segment_by_grid` raises `SegmentationError` instead of returning `[]`; non-empty structures unchanged (full suite green) — commits: `bc98d33`.
 - [x] MI-102: Number test for the curvature — 2026-12-06 — paraboloid h = a x² + b y² on an anisotropic grid gives the exact Laplacian 2a + 2b; audit row F16 updated — commits: `6e18d52`.
 - [x] MI-86: Formula audit for the publication regression — 2026-12-06 — `docs/FORMULA_AUDIT.md` (18 formulas with equation, code and test) and `tests/test_formula_audit.py` (fails when a listed code location or test disappears; new number tests for F1–F9); gaps → MI-101, MI-102; end-to-end on the publication data stays MI-04 — commits: `b251447`.
 - [x] MI-71: Merge the duplicate segmentation implementations — 2026-12-06 — `Structure.segment()` delegates to `processing.segmentation.segment_structure` (grid shape and method in `info` on both paths, equality test); the processor path (publication analysis) is untouched, so the MI-04 regression cannot change; only the detection debug plot used the old code — commits: `c30643d`, `0a1e7b9`.
