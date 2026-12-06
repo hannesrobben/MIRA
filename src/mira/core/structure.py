@@ -918,229 +918,34 @@ class Structure:
         return Structure(data=aligned_ma, pixel_size=self.pixel_size)
 
     def segment(
-        self, num_segments: Tuple[int, int] = (1, 1), method: str = "grid"
+        self, num_segments: Tuple[int, int] = (1, 1), method: str = "grid", **kwargs
     ) -> List[Segment]:
         """
         Segment the structure into multiple parts.
 
+        Delegates to :func:`mira.processing.segmentation.segment_structure`, the
+        implementation the processor uses (MI-71): both paths give the same
+        segments and write ``segmentation_method`` and
+        ``segmentation_grid_shape`` into ``info``.
+
         Args:
             num_segments: (rows, cols) number of segments to create
             method: Segmentation method ('grid', 'kmeans', or 'watershed')
+            **kwargs: Passed to the segmentation method (e.g. ``use_corners``)
 
         Returns:
             List of Segment objects
 
         Raises:
-            StructureError: If segmentation fails
+            StructureError: If the method is unknown or segmentation fails
         """
-        if method.lower() == "grid":
-            segments = self._segment_grid(num_segments)
-        elif method.lower() == "kmeans":
-            segments = self._segment_kmeans(num_segments)
-        elif method.lower() == "watershed":
-            segments = self._segment_watershed(num_segments)
-        else:
-            raise StructureError(f"Unknown segmentation method: {method}")
+        from ..processing.segmentation import segment_structure
+        from ..utils.exceptions import SegmentationError, ValidationError
 
-        self.segments = segments
-        return segments
-
-    def _segment_grid(self, num_segments: Tuple[int, int]) -> List[Segment]:
-        """
-        Segment the structure using a grid-based approach.
-
-        Args:
-            num_segments: (rows, cols) number of segments to create
-
-        Returns:
-            List of Segment objects
-        """
-        n_rows, n_cols = num_segments
-
-        if n_rows <= 0 or n_cols <= 0:
-            raise StructureError("Number of rows and columns must be positive")
-
-        # Get corner points
         try:
-            corners = self.corner_points
-        except StructureError:
-            # Fallback to bounding box if corners cannot be found
-            y_indices, x_indices = np.where(~self.data.mask)
-            min_y, max_y = y_indices.min(), y_indices.max()
-            min_x, max_x = x_indices.min(), x_indices.max()
-            corners = np.array(
-                [(min_y, min_x), (min_y, max_x), (max_y, max_x), (max_y, min_x)]
-            )
-
-        # Extract coordinates
-        tl, tr, br, bl = corners
-
-        # Create segments
-        segments = []
-        segment_id = 0
-
-        # Original image shape
-        height, width = self.data.shape
-
-        # Create a labeled array for the segments
-        labeled_array = np.full(self.data.shape, -1, dtype=np.int32)
-        structure_mask = ~self.data.mask
-
-        for row in range(n_rows):
-            for col in range(n_cols):
-                # Calculate segment boundaries (interpolating between corner points)
-                top_left_y = int(tl[0] + (bl[0] - tl[0]) * row / n_rows)
-                top_left_x = int(tl[1] + (tr[1] - tl[1]) * col / n_cols)
-
-                bottom_right_y = int(tl[0] + (bl[0] - tl[0]) * (row + 1) / n_rows)
-                bottom_right_x = int(tl[1] + (tr[1] - tl[1]) * (col + 1) / n_cols)
-
-                # Ensure within image bounds
-                top_left_y = max(0, min(top_left_y, height - 1))
-                top_left_x = max(0, min(top_left_x, width - 1))
-                bottom_right_y = max(0, min(bottom_right_y, height - 1))
-                bottom_right_x = max(0, min(bottom_right_x, width - 1))
-
-                # Create segment mask
-                segment_mask = np.zeros(self.data.shape, dtype=bool)
-                segment_mask[
-                    top_left_y : bottom_right_y + 1, top_left_x : bottom_right_x + 1
-                ] = True
-
-                # Intersect with structure mask
-                segment_mask = segment_mask & structure_mask
-
-                # If segment contains structure pixels
-                if np.any(segment_mask):
-                    # Update labeled array
-                    labeled_array[segment_mask] = segment_id
-
-                    # Create segment
-                    segment_data = ma.masked_array(self.data.data, mask=~segment_mask)
-                    segment = Segment(
-                        data=segment_data, pixel_size=self.pixel_size, id=segment_id
-                    )
-                    segments.append(segment)
-                    segment_id += 1
-
-        return segments
-
-    def _segment_kmeans(self, num_segments: Tuple[int, int]) -> List[Segment]:
-        """
-        Segment the structure using K-means clustering.
-
-        Args:
-            num_segments: (rows, cols) total number of segments is rows*cols
-
-        Returns:
-            List of Segment objects
-        """
-        try:
-            from sklearn.cluster import KMeans
-        except ImportError:
-            raise StructureError("K-means segmentation requires scikit-learn")
-
-        n_rows, n_cols = num_segments
-        n_clusters = n_rows * n_cols
-
-        # Get coordinates of structure pixels
-        y_indices, x_indices = np.where(~self.data.mask)
-
-        if len(y_indices) == 0:
-            return []
-
-        # Prepare data for clustering
-        points = np.column_stack((y_indices, x_indices))
-
-        # Apply K-means
-        kmeans = KMeans(n_clusters=n_clusters, random_state=0)
-        labels = kmeans.fit_predict(points)
-
-        # Create segments
-        segments = []
-        for i in range(n_clusters):
-            # Create mask for this segment
-            segment_mask = np.zeros(self.data.shape, dtype=bool)
-            segment_indices = labels == i
-            segment_y = y_indices[segment_indices]
-            segment_x = x_indices[segment_indices]
-
-            if len(segment_y) == 0:
-                continue
-
-            segment_mask[segment_y, segment_x] = True
-
-            # Create segment
-            segment_data = ma.masked_array(self.data.data, mask=~segment_mask)
-            segment = Segment(data=segment_data, pixel_size=self.pixel_size, id=i)
-            segments.append(segment)
-
-        return segments
-
-    def _segment_watershed(self, num_segments: Tuple[int, int]) -> List[Segment]:
-        """
-        Segment the structure using watershed algorithm.
-
-        Args:
-            num_segments: (rows, cols) number of segments to create
-
-        Returns:
-            List of Segment objects
-        """
-        try:
-            from skimage.segmentation import watershed
-            from scipy.ndimage import distance_transform_edt
-        except ImportError:
-            raise StructureError("Watershed segmentation requires scikit-image")
-
-        n_rows, n_cols = num_segments
-        n_markers = n_rows * n_cols
-
-        # Get structure mask
-        structure_mask = ~self.data.mask
-
-        if not np.any(structure_mask):
-            return []
-
-        # Calculate distance transform
-        distance = distance_transform_edt(structure_mask)
-
-        # Create markers
-        y_indices, x_indices = np.where(structure_mask)
-        y_min, y_max = y_indices.min(), y_indices.max()
-        x_min, x_max = x_indices.min(), x_indices.max()
-
-        markers = np.zeros(self.data.shape, dtype=np.int32)
-        marker_id = 1
-
-        for i in range(n_rows):
-            for j in range(n_cols):
-                y = y_min + (y_max - y_min) * (i + 0.5) / n_rows
-                x = x_min + (x_max - x_min) * (j + 0.5) / n_cols
-
-                y, x = int(y), int(x)
-
-                # Ensure the marker is within the structure
-                if structure_mask[y, x]:
-                    markers[y, x] = marker_id
-                    marker_id += 1
-
-        # Apply watershed
-        labels = watershed(-distance, markers, mask=structure_mask)
-
-        # Create segments
-        segments = []
-        for i in range(1, marker_id):
-            segment_mask = labels == i
-
-            if np.any(segment_mask):
-                segment_data = ma.masked_array(self.data.data, mask=~segment_mask)
-                segment = Segment(
-                    data=segment_data, pixel_size=self.pixel_size, id=i - 1
-                )
-                segments.append(segment)
-
-        return segments
+            return segment_structure(self, method.lower(), tuple(num_segments), **kwargs)
+        except (SegmentationError, ValidationError) as err:
+            raise StructureError(str(err)) from err
 
     def adjust_background(self, background: Background) -> None:
         """

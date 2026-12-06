@@ -151,14 +151,6 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
       structure before `build_ensemble_dataframe` / `compute_icc_from_dataframe`; statistics come back
       as plain dicts after loading.
 
-- [ ] MI-71: Merge the duplicate segmentation implementations [phase: A]
-  - Priority: medium
-  - Size: M
-  - Depends on: MI-04
-  - Done when: `Structure.segment()` and `processing.segmentation.segment_structure()` share one
-    implementation (like `analysis/segment_data.py`), so that the grid shape is written into the `info`
-    dict on both paths; regression unchanged.
-
 - [ ] MI-79: Invert the warp of `ECCRefinement` (found during MI-05; M11 answered in MI-04) [phase: A]
   - Priority: high
   - Size: S
@@ -210,6 +202,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 ## Blocked
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 ## Done
+- [x] MI-71: Merge the duplicate segmentation implementations — 2026-12-06 — `Structure.segment()` delegates to `processing.segmentation.segment_structure` (grid shape and method in `info` on both paths, equality test); the processor path (publication analysis) is untouched, so the MI-04 regression cannot change; only the detection debug plot used the old code — commits: `c30643d`, `0a1e7b9`.
 - [x] MI-84: `clean_structure_mask` without the deprecated `min_size` — 2026-12-06 — `max_size = min_size - 1` (fallback to `min_size` on older scikit-image); identical objects removed (test against the former rule on random masks, FutureWarning as error); the MI-04 regression does not exist yet (publication data), the change is exact by construction — commits: `7d09b5f`.
 - [x] MI-100: Plot style and detection debug plot (OffAxisHolo P6, maintainer 2026-12-06) — 2026-12-06 — `mira.visualization.style.PlotStyle` with the field names of OffAxisHolo; `plot_image` takes every setting per call or from a style; `plot_detection_debug` / `plot_processor_debug` show every detection step with threshold, masks, contour, corners, edges, segments and parameters — commits: `a65870a` `724c824` `a7a2da7`.
 - [x] MI-94: Surface panel — 2026-12-05 — third tab: height map with region and invalid pixels, roughness, parameters per band, radial PSD with 1/λc and 1/λs limits that cannot cross (written back into the `SurfaceSettings` form), export; computation in `mira.surface.analyse` — commits: `6739e0e` `e105f4d`.
