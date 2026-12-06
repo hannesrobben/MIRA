@@ -206,6 +206,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
   - Depends on: MI-91
   - Done when: a PyInstaller build of the viewer (files only, no hardware) is documented with a test protocol and the
     SHA-256 of the build; the uv environment stays the standard.
+  - Status 2026-12-06 (maintainer: install PyInstaller and build): built with PyInstaller 6.22.3 / Python 3.14.10 outside the repository (`Code/_exe_build/`); `docs/gui/EXE.md` holds the procedure (entry `tools/exe/mira_gui.py`, the relative import of `gui/__main__.py` fails when frozen), the archive SHA-256, the smoke test (main window opens) and the test protocol. Open: the protocol on a PC without Python (maintainer).
 
 ## In Progress
 <!-- Claude Code moves a todo here when starting work. -->
