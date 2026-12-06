@@ -119,32 +119,7 @@ def threshold_detection(
         ValidationError: If inputs are invalid
     """
     try:
-        if threshold_method == "otsu":
-            # Use Otsu's method for automatic thresholding
-            try:
-                from skimage.filters import threshold_otsu
-
-                threshold = threshold_otsu(data)
-            except ImportError:
-                # Fallback to simple percentile-based threshold
-                threshold = np.percentile(data, 90)
-
-        elif threshold_method == "manual":
-            if threshold_value is None:
-                raise ValidationError(
-                    "threshold_value must be provided for manual thresholding"
-                )
-            threshold = threshold_value
-
-        elif threshold_method == "percentile":
-            if not 0 <= percentile <= 100:
-                raise ValidationError("percentile must be between 0 and 100")
-            threshold = np.percentile(data, percentile)
-
-        else:
-            raise ValidationError(f"Unknown threshold method: {threshold_method}")
-
-        # print(threshold)
+        threshold = threshold_level(data, threshold_method, threshold_value, percentile)
 
         # Apply threshold to create mask
         mask = data > threshold
@@ -155,6 +130,49 @@ def threshold_detection(
         if isinstance(e, ValidationError):
             raise
         raise ProcessingError(f"Threshold detection failed: {str(e)}")
+
+
+def threshold_level(
+    data: np.ndarray,
+    threshold_method: Literal["otsu", "manual", "percentile"] = "otsu",
+    threshold_value: Optional[float] = None,
+    percentile: float = 10.0,
+) -> float:
+    """
+    Threshold level used by :func:`threshold_detection` (pixels above it are
+    structure). Split out so plots can show the level that was used.
+
+    Args:
+        data: Image data
+        threshold_method: "otsu" (fallback without scikit-image: 90th
+            percentile), "manual" (needs ``threshold_value``) or "percentile"
+        threshold_value: Manual threshold value
+        percentile: Percentile for the "percentile" method
+
+    Returns:
+        The threshold level in the unit of ``data``.
+
+    Raises:
+        ValidationError: If inputs are invalid
+    """
+    if threshold_method == "otsu":
+        try:
+            from skimage.filters import threshold_otsu
+
+            return float(threshold_otsu(data))
+        except ImportError:
+            return float(np.percentile(data, 90))
+    if threshold_method == "manual":
+        if threshold_value is None:
+            raise ValidationError(
+                "threshold_value must be provided for manual thresholding"
+            )
+        return float(threshold_value)
+    if threshold_method == "percentile":
+        if not 0 <= percentile <= 100:
+            raise ValidationError("percentile must be between 0 and 100")
+        return float(np.percentile(data, percentile))
+    raise ValidationError(f"Unknown threshold method: {threshold_method}")
 
 
 def intensity_detection(
