@@ -681,3 +681,13 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** full suite 260 passed, 62 skipped, 1 xfailed (before the new test file); new tests 2 passed. Five existing tests construct a processor without `n_resin` and now show the warning (intended).
 - **Commits:** `0cc95a7` fix(phase): warn when the refractive index falls back to 1.52 [MI-82]
 - **Follow-ups:** publication scripts pass n = 1.52 explicitly (they live with the MI-04 data)
+
+### 2026-12-06 12:39 CET — [MI-71] One segmentation implementation
+- **Status:** done
+- **Changes:**
+  - `src/mira/core/structure.py`: `Structure.segment()` delegates to `segment_structure`; the duplicate `_segment_grid` / `_segment_kmeans` / `_segment_watershed` removed
+  - `tests/test_segmentation_paths.py` (new): 3 tests
+  - `CLAUDE.md`, `TODO.md`: MI-71 → Done
+- **Tests:** segmentation paths, plot style / debug, multilevel detection, processor smoke: 15 passed, 1 xfailed
+- **Commits:** `c30643d` refactor(structure): let Structure.segment use segment_structure [MI-71], `0a1e7b9` docs(claude): one segmentation implementation [MI-71]
+- **Follow-ups:** none (processor path unchanged)
