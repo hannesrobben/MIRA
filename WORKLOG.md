@@ -721,3 +721,11 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** full suite 293 passed, 62 skipped, 1 xfailed
 - **Commits:** `bc98d33` fix(segmentation): refuse grid segmentation of an empty structure [MI-101]
 - **Follow-ups:** none
+
+### 2026-12-06 18:34 CET — [MI-103] Todo: speckle fusion now also in OffAxisHolo
+- **Status:** done (todo bookkeeping)
+- **Changes:**
+  - `TODO.md`: new MI-103 (parity or shared kernel with `offaxisholo.reconstruction.speckle_fusion`, OffAxisHolo P22)
+- **Tests:** none (todo only)
+- **Commits:** see `docs(todo): add MI-103 for the OffAxisHolo speckle fusion kernel`
+- **Follow-ups:** MI-103 after OffAxisHolo P23
