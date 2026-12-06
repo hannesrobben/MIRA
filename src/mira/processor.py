@@ -32,6 +32,7 @@ from .processing.phase_retrieval import (
     convert_height_to_phase,
     convert_phase_to_height,
     full_phase_retrieval,
+    resolve_n_resin,
     unwrap_phase,
 )
 from .processing.segmentation import (
@@ -89,7 +90,7 @@ class StructureProcessor:
         height_data: ImageData | np.ndarray | Path | str | None = None,
         intensity_data: ImageData | np.ndarray | Path | str | None = None,
         pixel_size: tuple[float, float] | None = None,
-        n_resin: float = 1.52,
+        n_resin: float | None = None,
         wavelength: float = 0.6749e-6,
         log_level: int = logging.INFO,
         # NOTE: previously these used dataclasses.field(default=...), which
@@ -113,7 +114,8 @@ class StructureProcessor:
             phase_data: Phase image data or path to file
             intensity_data: Intensity image data or path to file
             pixel_size: Pixel size in physical units (width, height)
-            n_resin: Refractive index of the resin
+            n_resin: Refractive index of the structure; None uses the publication
+                value 1.52 with a warning (MI-82, G7)
             wavelength: Light wavelength in meters
             log_level: Logging level for the logger
         """
@@ -123,7 +125,7 @@ class StructureProcessor:
         self.logger.info("Initializing StructureProcessor")
 
         # Store optical parameters
-        self.n_resin = n_resin
+        self.n_resin = resolve_n_resin(n_resin, "StructureProcessor")
         self.delta_n = None  # Difference in refractive index - for easier use in the future (printed data for fitting)
         self.wavelength = wavelength
 

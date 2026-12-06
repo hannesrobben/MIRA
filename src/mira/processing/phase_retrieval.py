@@ -17,6 +17,7 @@ Units contract (applies to all functions in this module)
   touch it keep behaving exactly as before (meters in, meters out).
 """
 
+import warnings
 from collections.abc import Callable
 from typing import Literal
 
@@ -34,6 +35,41 @@ _LENGTH_UNIT_TO_METERS: dict[str, float] = {
     "µm": 1e-6,  # Alias, in case someone uses the mu character
     "nm": 1e-9,
 }
+
+
+#: Refractive index of developed SZ2080 used by the publication analysis
+#: (maintainer's measurement, nanofactorysystem material registry, G7). Used only
+#: with a warning when no index is given (MI-82).
+PUBLICATION_N_RESIN = 1.52
+
+
+def resolve_n_resin(n_resin: float | None, where: str) -> float:
+    """
+    The refractive index of the structure, or the publication value with a warning.
+
+    Parameters
+    ----------
+    n_resin : float or None
+        Index given by the caller; None means "not given".
+    where : str
+        Name of the calling function, for the warning.
+
+    Returns
+    -------
+    float
+        ``n_resin``, or :data:`PUBLICATION_N_RESIN` when it is None.
+    """
+    if n_resin is None:
+        warnings.warn(
+            f"{where}: n_resin not given; using the publication value "
+            f"{PUBLICATION_N_RESIN} (developed SZ2080, maintainer's measurement, "
+            "nanofactorysystem material registry). Pass n_resin explicitly "
+            "(no silent default, G7).",
+            UserWarning,
+            stacklevel=3,
+        )
+        return PUBLICATION_N_RESIN
+    return n_resin
 
 
 def _validate_optical_params(n_resin: float, n_air: float, wavelength: float) -> None:
@@ -172,7 +208,7 @@ def convert_height_unit(
 
 def convert_phase_to_height(
     phase_data: ImageData | np.ndarray | Structure,
-    n_resin: float = 1.52,
+    n_resin: float | None = None,
     n_air: float = 1.0,
     wavelength: float = 0.6749e-6,
     height_unit: str = "m",
@@ -190,7 +226,8 @@ def convert_phase_to_height(
 
     Args:
         phase_data: Phase data to convert. Must be unwrapped phase in radians.
-        n_resin: Refractive index of the resin
+        n_resin: Refractive index of the structure; None uses the publication value
+            1.52 with a warning (MI-82)
         n_air: Refractive index of air
         wavelength: Light wavelength in meters
         height_unit: Unit of the *returned* height data. Defaults to "m",
@@ -206,6 +243,7 @@ def convert_phase_to_height(
         PhaseRetrievalError: If conversion fails
         ValidationError: If inputs are invalid
     """
+    n_resin = resolve_n_resin(n_resin, "convert_phase_to_height")
     try:
         _validate_optical_params(n_resin, n_air, wavelength)
         unit_factor = _validate_height_unit(height_unit)
@@ -234,7 +272,7 @@ def convert_phase_to_height(
 
 def convert_height_to_phase(
     height_data: ImageData | np.ndarray | Structure,
-    n_resin: float = 1.52,
+    n_resin: float | None = None,
     n_air: float = 1.0,
     wavelength: float = 0.6749e-6,
     height_unit: str = "m",
@@ -245,7 +283,8 @@ def convert_height_to_phase(
 
     Args:
         height_data: Height profile to convert, expressed in `height_unit`.
-        n_resin: Refractive index of the resin
+        n_resin: Refractive index of the structure; None uses the publication value
+            1.52 with a warning (MI-82)
         n_air: Refractive index of air
         wavelength: Light wavelength in meters
         height_unit: Unit that `height_data` is given in. Defaults to "m",
@@ -260,6 +299,7 @@ def convert_height_to_phase(
         PhaseRetrievalError: If conversion fails
         ValidationError: If inputs are invalid
     """
+    n_resin = resolve_n_resin(n_resin, "convert_height_to_phase")
     try:
         _validate_optical_params(n_resin, n_air, wavelength)
         unit_factor = _validate_height_unit(height_unit)
@@ -373,7 +413,7 @@ def full_phase_retrieval(
     target_data_type: Literal["phase", "height"] = "phase",
     target_height_unit: str | None = None,  # previously: str = "m"
     background: Background | None = None,
-    n_resin: float = 1.52,
+    n_resin: float | None = None,
     n_air: float = 1.0,
     wavelength: float = 0.6749e-6,
     convert_to_height: bool = True,
@@ -399,7 +439,8 @@ def full_phase_retrieval(
             that is off by a large, easy-to-miss factor (e.g. 1e6 for a
             µm/m mix-up) without raising any error.
         background: Optional background for correction
-        n_resin: Refractive index of the resin
+        n_resin: Refractive index of the structure; None uses the publication value
+            1.52 with a warning (MI-82)
         n_air: Refractive index of air
         wavelength: Light wavelength in meters
         convert_to_height: Whether to convert result to height
@@ -414,6 +455,7 @@ def full_phase_retrieval(
         PhaseRetrievalError: If retrieval fails
         ValidationError: If inputs are invalid
     """
+    n_resin = resolve_n_resin(n_resin, "full_phase_retrieval")
     try:
         # Check if structure has segments
         if not phase_data.segments:

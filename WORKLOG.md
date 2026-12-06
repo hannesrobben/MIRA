@@ -670,3 +670,14 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** `test_clean_mask.py`, `test_processor_regression.py`, `test_mosaic.py`, `test_reliability_reference.py` with `-W error::FutureWarning`: 26 passed, 62 skipped (publication data missing)
 - **Commits:** `7d09b5f` fix(detection): call remove_small_objects without the deprecated min_size [MI-84]
 - **Follow-ups:** confirm with the MI-04 regression once the publication data exist
+
+### 2026-12-06 12:37 CET — [MI-82] No silent default refractive index
+- **Status:** partial (publication scripts and MI-04 regression open)
+- **Changes:**
+  - `src/mira/processing/phase_retrieval.py`: `PUBLICATION_N_RESIN`, `resolve_n_resin`; `n_resin=None` defaults with warning in the three conversion functions
+  - `src/mira/processor.py`: `StructureProcessor(n_resin=None)` resolved with warning
+  - `tests/test_n_resin_default.py` (new): 2 tests
+  - `TODO.md`: MI-82 status
+- **Tests:** full suite 260 passed, 62 skipped, 1 xfailed (before the new test file); new tests 2 passed. Five existing tests construct a processor without `n_resin` and now show the warning (intended).
+- **Commits:** `0cc95a7` fix(phase): warn when the refractive index falls back to 1.52 [MI-82]
+- **Follow-ups:** publication scripts pass n = 1.52 explicitly (they live with the MI-04 data)

@@ -176,6 +176,10 @@ Phase G (added 2026-12-02 after the review of the colleague's GUI software, `Cod
   - Done when: the default `n_resin = 1.52` no longer applies silently in new code paths (missing index →
     error or warning naming the source); the publication scripts pass n = 1.52 explicitly; the MI-04
     regression shows unchanged numbers.
+  - Status 2026-12-06: code part done (`0cc95a7`): `n_resin` defaults to None in `convert_phase_to_height`,
+    `convert_height_to_phase`, `full_phase_retrieval` and `StructureProcessor`; a missing index gives 1.52 with a
+    warning naming the source (`resolve_n_resin`); numbers unchanged (test). Open: the publication scripts (not in
+    this repository, MI-04) pass n = 1.52 explicitly; MI-04 regression.
 
 - [ ] MI-86: Formula audit for the publication regression (review of 2026-12-02) [phase: A]
   - Priority: low
