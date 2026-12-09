@@ -130,3 +130,18 @@ def test_main_window(qtbot, tmp_path):
                                                                       "Surface"]
     assert {"experiment", "log"} <= set(win.docks)
     assert win.file_menu.actions()[0].text() == "&Open experiment file…"
+
+
+def test_a_layer_from_the_browser_brings_its_parameter_set(qtbot, tmp_path):
+    """Regression: the viewer got no context, so a height target always failed on phase_sign."""
+    from test_data import _example_with_phase_sign
+
+    from mira.gui.app import MiraWindow
+
+    win = MiraWindow(session_path=tmp_path / "s.json",
+                     settings=QSettings(str(tmp_path / "s.ini"), QSettings.IniFormat))
+    qtbot.addWidget(win)
+    win.browser.open_experiment(_example_with_phase_sign(tmp_path, phase_sign=1))
+    win.browser.groups.setCurrentRow(0)
+    win.browser.load_selected_layer()
+    assert win.deviation.context["parameter_set"]["phase_sign"] == 1

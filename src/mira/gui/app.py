@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QHBoxLayout, QLabel, Q
 
 from nfqt.app import AppWindow
 
-from .data import list_layer_groups, load_height_map, load_layer, load_target
+from .data import layer_context, list_layer_groups, load_height_map, load_layer, load_target
 from .panels.deviation import DeviationViewer
 from .panels.registration import RegistrationInspector
 from .panels.surface import SurfacePanel
@@ -82,11 +82,13 @@ class BrowserPanel(QWidget):
         self.window.add_recent(self.path)
 
     def load_selected_layer(self) -> None:
-        """Give the selected group's ``LayerProduct`` to the Deviation Viewer."""
+        """Give the selected group's ``LayerProduct`` and its ParameterSet to the Deviation Viewer."""
         item = self.groups.currentItem()
         if item is None:
             return
-        self.window.deviation.set_data(product=load_layer(self.path, item.data(ROLE)))
+        group_id = item.data(ROLE)
+        self.window.deviation.set_data(product=load_layer(self.path, group_id),
+                                       context=layer_context(self.path, group_id))
         self.window.tabs.setCurrentWidget(self.window.deviation)
 
     def load_selected_pair(self) -> None:
