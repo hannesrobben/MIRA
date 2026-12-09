@@ -729,3 +729,14 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** none (todo only)
 - **Commits:** see `docs(todo): add MI-103 for the OffAxisHolo speckle fusion kernel`
 - **Follow-ups:** MI-103 after OffAxisHolo P23
+
+### 2026-12-09 22:31 CET — [MI-104] mira-gui acceptance test and the ParameterSet of a layer
+- **Status:** done
+- **Changes:**
+  - `src/mira/gui/data.py`: `layer_context(path, group_id)`
+  - `src/mira/gui/app.py`: `BrowserPanel.load_selected_layer` passes the context
+  - `tests/gui/test_data.py`, `tests/gui/test_panel_gui.py`: regression tests
+  - `TODO.md`: MI-104 to Done, new MI-105 (minor findings)
+- **Tests:** MIRA full suite 354 passed, 3 skipped, 1 xfailed (mira venv); `tests/gui` 13 passed. `mira-gui` driven offscreen: experiment browser on the NFS example file, Deviation compare and export, Registration automatic / manual / control points / export, Surface analysis and export, error dialog for a bad height map. The busy status text after a finished job is fixed in nfqt Q6.
+- **Commits:** `c0d1eba` fix(gui): give a layer from the experiment file its ParameterSet [MI-104]
+- **Follow-ups:** MI-105
