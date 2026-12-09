@@ -729,3 +729,14 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** none (todo only)
 - **Commits:** see `docs(todo): add MI-103 for the OffAxisHolo speckle fusion kernel`
 - **Follow-ups:** MI-103 after OffAxisHolo P23
+
+### 2026-12-09 18:48 CET — [MI-83] Master plan v0.6 copy and CLAUDE.md facts
+- **Status:** done
+- **Changes:**
+  - `docs/system/SOFTWARE_PLAN_OVERVIEW.md`: byte-identical copy of the master v0.6 (GUI-E5/E6 in §12, milestone state in §8)
+  - `CLAUDE.md`: `requires-python >=3.12` (was described as `>=3.10` until M9), extras `io` / `gui`, `nfqt` by hand, entry point `mira-gui`; architecture lists the product and feedback modules, the plug-in, `settings` / `ui_meta` and `gui/` (Current Status / Status Update Anchor untouched)
+  - `WORKLOG.md`: this entry
+- **Tests:** none (documentation only); baseline of the day: 352 passed, 3 skipped, 1 xfailed (venv `%LOCALAPPDATA%
+anofactory-venvs\mira`)
+- **Commits:** `a8738cb` docs(system): copy master plan v0.6; `71335ff` docs: bring the CLAUDE.md facts up to date
+- **Follow-ups:** none (branch `docs/plan-v0.6-and-claude-md` for the maintainer to merge)
