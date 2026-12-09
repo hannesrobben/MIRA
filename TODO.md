@@ -206,6 +206,14 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
   - Size: S
   - Depends on: –
   - Done when: (a) the tick labels of the logarithmic PSD axis in the Surface panel no longer overlap (seen as "0.050.060.070.080.09" at 1600 px width); (b) the Deviation Viewer names the missing value in its validity label when the comparison fails (today only the status line shows it); (c) the Deviation Viewer offers an explicit `phase_sign` entry (like the n_structure override, recorded as an operator override in the report context) for files whose ParameterSet lacks it, if the maintainer agrees (G7: no defaults). Each with a test.
+- [ ] MI-106: Plain axes and readable tables in mira-gui (found during the design review of 2026-12-09) [phase: 4]
+  - Priority: low
+  - Size: S
+  - Depends on: nfqt Q7 merged
+  - Done when: (a) the deviation histogram (`gui/panels/deviation.py`) and the PSD plot (`gui/panels/surface.py`) call
+    `nfqt.plots.plain_axes`, so no "(x0.001)" scale factor appears; (b) the table columns of the browser and the
+    deviation report fit their content (resize to contents, last column stretches) at 1600 px width. Each with a test.
+
 ## In Progress
 <!-- Claude Code moves a todo here when starting work. -->
 

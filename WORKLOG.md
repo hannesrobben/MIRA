@@ -740,3 +740,11 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** MIRA full suite 354 passed, 3 skipped, 1 xfailed (mira venv); `tests/gui` 13 passed. `mira-gui` driven offscreen: experiment browser on the NFS example file, Deviation compare and export, Registration automatic / manual / control points / export, Surface analysis and export, error dialog for a bad height map. The busy status text after a finished job is fixed in nfqt Q6.
 - **Commits:** `c0d1eba` fix(gui): give a layer from the experiment file its ParameterSet [MI-104]
 - **Follow-ups:** MI-105
+
+### 2026-12-09 23:27 CET — [MI-106] Design review findings recorded
+- **Status:** done (todo recorded; implementation open)
+- **Changes:**
+  - `TODO.md`: new MI-106 (plain axes on the deviation histogram and the PSD plot, table column widths)
+- **Tests:** none (todo only); MIRA GUI 13 passed against nfqt Q7
+- **Commits:** see the docs(todo) commit of this entry
+- **Follow-ups:** MI-106 after nfqt Q7 is merged
