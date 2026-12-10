@@ -54,3 +54,29 @@ def test_blend_difference_polygon_and_profiles(tmp_path):
     assert load_profile(path) == profile
     with pytest.raises(FileExistsError):
         save_profile(path, profile)
+
+
+def _example_with_phase_sign(tmp_path, phase_sign=-1):
+    """The NFS example file with ``phase_sign`` in its stored ParameterSet."""
+    import json
+    import shutil
+    from pathlib import Path
+
+    h5py = pytest.importorskip("h5py")
+    path = tmp_path / "experiment.h5"
+    shutil.copy(Path(__file__).parents[1] / "fixtures" / "nanofactorysystem_dhm_example.h5", path)
+    with h5py.File(path, "r+") as f:
+        for entry in f["metadata/dhm/parameter_sets"].values():
+            ps = json.loads(entry.attrs["parameter_set_json"])
+            ps["phase_sign"] = phase_sign
+            entry.attrs["parameter_set_json"] = json.dumps(ps)
+    return path
+
+
+def test_layer_context_carries_the_stored_parameter_set(tmp_path):
+    from mira.gui.data import layer_context
+
+    context = layer_context(_example_with_phase_sign(tmp_path), "grp-0001")
+    assert context["parameter_set"]["phase_sign"] == -1
+    assert context["parameter_set"]["parameter_set_id"] == "zeiss63x-insitu-v1"
+    assert context["source"] == "mira.gui"

@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["list_layer_groups", "load_layer", "save_target", "load_target", "load_height_map",
+__all__ = ["list_layer_groups", "load_layer", "layer_context", "save_target", "load_target", "load_height_map",
            "class_map",
            "stats_rows", "deviation_histogram", "blend", "difference", "polygon_mask",
            "RegistrationProfile", "save_profile", "load_profile"]
@@ -44,6 +44,52 @@ def load_layer(path: str | Path, group_id: str):
     from ..experiment import read_layer
 
     return read_layer(path, group_id)
+
+
+def layer_context(path: str | Path, group_id: str) -> dict:
+    """The ``evaluate_layer`` context of a group: the ParameterSet its captures were computed with.
+
+    The member captures name their ParameterSet by ``config_hash``; the file stores it under
+    ``/metadata/dhm/parameter_sets/<config_hash>``. ``phase_sign`` and the optics come from there.
+
+    Parameters
+    ----------
+    path : str or Path
+        ``experiment.h5`` or its folder.
+    group_id : str
+
+    Returns
+    -------
+    dict
+        ``{"source": "mira.gui", "parameter_set": {...}}``, or only ``source`` if the members
+        name no stored ParameterSet or different ones (then nothing is guessed).
+    """
+    from ..experiment import open_experiment
+
+    context: dict = {"source": "mira.gui"}
+    with open_experiment(path) as f:
+        group = f[f"dhm_groups/{group_id}"]
+        index = f.get("capture_index")
+        stored = f.get("metadata/dhm/parameter_sets")
+        if index is None or stored is None:
+            return context
+        hashes = set()
+        for member in group["members"][()]:
+            capture_id = member.decode() if isinstance(member, bytes) else str(member)
+            if capture_id not in index.attrs:
+                continue
+            target = index.attrs[capture_id]
+            capture = f[target.decode() if isinstance(target, bytes) else target]
+            value = capture.attrs.get("config_hash", "")
+            value = value.decode() if isinstance(value, bytes) else str(value)
+            if value:
+                hashes.add(value)
+        if len(hashes) == 1 and next(iter(hashes)) in stored:
+            raw = stored[next(iter(hashes))].attrs.get("parameter_set_json", "")
+            raw = raw.decode() if isinstance(raw, bytes) else str(raw)
+            if raw:
+                context["parameter_set"] = json.loads(raw)
+    return context
 
 
 def save_target(path: str | Path, target) -> Path:

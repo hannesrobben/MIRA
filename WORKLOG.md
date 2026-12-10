@@ -739,3 +739,22 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** none (documentation only); baseline of the day: 352 passed, 3 skipped, 1 xfailed (venv `%LOCALAPPDATA%\nanofactory-venvs\mira`)
 - **Commits:** `a8738cb` docs(system): copy master plan v0.6; `71335ff` docs: bring the CLAUDE.md facts up to date
 - **Follow-ups:** none (branch `docs/plan-v0.6-and-claude-md` for the maintainer to merge)
+
+### 2026-12-09 22:31 CET — [MI-104] mira-gui acceptance test and the ParameterSet of a layer
+- **Status:** done
+- **Changes:**
+  - `src/mira/gui/data.py`: `layer_context(path, group_id)`
+  - `src/mira/gui/app.py`: `BrowserPanel.load_selected_layer` passes the context
+  - `tests/gui/test_data.py`, `tests/gui/test_panel_gui.py`: regression tests
+  - `TODO.md`: MI-104 to Done, new MI-105 (minor findings)
+- **Tests:** MIRA full suite 354 passed, 3 skipped, 1 xfailed (mira venv); `tests/gui` 13 passed. `mira-gui` driven offscreen: experiment browser on the NFS example file, Deviation compare and export, Registration automatic / manual / control points / export, Surface analysis and export, error dialog for a bad height map. The busy status text after a finished job is fixed in nfqt Q6.
+- **Commits:** `c0d1eba` fix(gui): give a layer from the experiment file its ParameterSet [MI-104]
+- **Follow-ups:** MI-105
+
+### 2026-12-09 23:27 CET — [MI-106] Design review findings recorded
+- **Status:** done (todo recorded; implementation open)
+- **Changes:**
+  - `TODO.md`: new MI-106 (plain axes on the deviation histogram and the PSD plot, table column widths)
+- **Tests:** none (todo only); MIRA GUI 13 passed against nfqt Q7
+- **Commits:** see the docs(todo) commit of this entry
+- **Follow-ups:** MI-106 after nfqt Q7 is merged

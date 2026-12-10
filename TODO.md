@@ -201,12 +201,26 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
     SHA-256 of the build; the uv environment stays the standard.
   - Status 2026-12-06 (maintainer: install PyInstaller and build): built with PyInstaller 6.22.3 / Python 3.14.10 outside the repository (`Code/_exe_build/`); `docs/gui/EXE.md` holds the procedure (entry `tools/exe/mira_gui.py`, the relative import of `gui/__main__.py` fails when frozen), the archive SHA-256, the smoke test (main window opens) and the test protocol. Open: the protocol on a PC without Python (maintainer).
 
+- [ ] MI-105: Minor findings of the mira-gui acceptance test of 2026-12-09 (found during MI-104) [phase: 4]
+  - Priority: low
+  - Size: S
+  - Depends on: –
+  - Done when: (a) the tick labels of the logarithmic PSD axis in the Surface panel no longer overlap (seen as "0.050.060.070.080.09" at 1600 px width); (b) the Deviation Viewer names the missing value in its validity label when the comparison fails (today only the status line shows it); (c) the Deviation Viewer offers an explicit `phase_sign` entry (like the n_structure override, recorded as an operator override in the report context) for files whose ParameterSet lacks it, if the maintainer agrees (G7: no defaults). Each with a test.
+- [ ] MI-106: Plain axes and readable tables in mira-gui (found during the design review of 2026-12-09) [phase: 4]
+  - Priority: low
+  - Size: S
+  - Depends on: nfqt Q7 merged
+  - Done when: (a) the deviation histogram (`gui/panels/deviation.py`) and the PSD plot (`gui/panels/surface.py`) call
+    `nfqt.plots.plain_axes`, so no "(x0.001)" scale factor appears; (b) the table columns of the browser and the
+    deviation report fit their content (resize to contents, last column stretches) at 1600 px width. Each with a test.
+
 ## In Progress
 <!-- Claude Code moves a todo here when starting work. -->
 
 ## Blocked
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 ## Done
+- [x] MI-104: A layer opened from an experiment file gets its ParameterSet (found during the mira-gui acceptance test of 2026-12-09) — 2026-12-09 — the browser passes the ParameterSet named by the members' `config_hash` (`/metadata/dhm/parameter_sets`) as context; before, every comparison with a height target failed on the missing `phase_sign` — commits: `c0d1eba`.
 - [x] MI-101: Grid segmentation of an empty mask — 2026-12-06 — `segment_by_grid` raises `SegmentationError` instead of returning `[]`; non-empty structures unchanged (full suite green) — commits: `bc98d33`.
 - [x] MI-102: Number test for the curvature — 2026-12-06 — paraboloid h = a x² + b y² on an anisotropic grid gives the exact Laplacian 2a + 2b; audit row F16 updated — commits: `6e18d52`.
 - [x] MI-86: Formula audit for the publication regression — 2026-12-06 — `docs/FORMULA_AUDIT.md` (18 formulas with equation, code and test) and `tests/test_formula_audit.py` (fails when a listed code location or test disappears; new number tests for F1–F9); gaps → MI-101, MI-102; end-to-end on the publication data stays MI-04 — commits: `b251447`.
