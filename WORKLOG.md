@@ -758,3 +758,21 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** none (todo only); MIRA GUI 13 passed against nfqt Q7
 - **Commits:** see the docs(todo) commit of this entry
 - **Follow-ups:** MI-106 after nfqt Q7 is merged
+
+### 2026-12-17 09:57 CET — [MI-107] Todo: Deviation Viewer layout when narrow
+- **Status:** done
+- **Changes:**
+  - `TODO.md`: new MI-107 (settings column takes the width, image views cut off), found during the colleague's review of the system GUI (NFS T253).
+- **Tests:** none (todo bookkeeping only)
+- **Commits:** see `git log` of branch `docs/mi-107-deviation-layout-todo`
+- **Follow-ups:** –
+
+### 2026-12-17 11:05 CET — [MI-107] Deviation Viewer layout when narrow
+- **Status:** done
+- **Changes:**
+  - `src/mira/gui/panels/deviation.py`: settings column in a `QScrollArea` (220–380 px) beside the views in a `QSplitter`; `_fit_side` shrinks it on narrow widths until the splitter is dragged; views in a `QGridLayout` re-arranged to 3 / 2 / 1 columns (`VIEW_MIN_WIDTH_PX` = 360).
+  - `tests/gui/test_panel_gui.py`: parametrised test (800 / 1300 / 1700 px): columns, view widths, visible colour bars inside their view.
+  - `TODO.md`: MI-107 → Done.
+- **Tests:** `pytest tests/gui` 16 passed (mira venv, offscreen, nfqt from `feat/q8-readable-log-dock`); the new test fails against the old layout (3 failed).
+- **Commits:** fix(gui): keep Deviation Viewer views readable when narrow [MI-107]; docs(todo): close MI-107
+- **Follow-ups:** –

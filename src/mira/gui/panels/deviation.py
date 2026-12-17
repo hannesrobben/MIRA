@@ -5,6 +5,8 @@
 - Deviation with a symmetric diverging map and the ±k·σ classes as an overlay (too low blue, too
   high red); invalid pixels grey.
 - Statistics table (whole layer and per segment), coverage / validity line, histogram.
+- Layout (MI-107): the views wrap to two rows or one column when the widget is narrow; the
+  settings column has a bounded width and scrolls, so it never squeezes the views.
 - Settings form from ``mira.settings.EvaluationSettings`` (MI-98); "Compare" runs
   ``evaluate_layer`` in a job; export through ``nfqt.export.export_bundle``.
 
@@ -22,9 +24,10 @@ from typing import Any
 
 import numpy as np
 import pyqtgraph as pg
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import (QCheckBox, QDoubleSpinBox, QFormLayout, QHBoxLayout, QLabel,
-                               QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtCore import QEvent, Qt, Signal
+from PySide6.QtWidgets import (QCheckBox, QDoubleSpinBox, QFormLayout, QFrame, QGridLayout,
+                               QHBoxLayout, QLabel, QPushButton, QScrollArea, QSplitter,
+                               QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from nfqt.export import export_bundle
 from nfqt.forms import ParamForm
@@ -58,6 +61,13 @@ class DeviationViewer(QWidget):
     report_ready = Signal(object)
     exported = Signal(str)
 
+    #: Narrowest width of one image view in px; below it the views wrap to fewer columns
+    #: (title and colour bar stay visible, MI-107).
+    VIEW_MIN_WIDTH_PX = 360
+    #: Width range of the settings column (it scrolls instead of taking the views' width).
+    SIDE_MIN_WIDTH_PX = 220
+    SIDE_MAX_WIDTH_PX = 380
+
     def __init__(self, *, run_job: Callable | None = None, operator: Callable[[], str] = lambda: "",
                  parent: QWidget | None = None):
         super().__init__(parent)
@@ -68,14 +78,17 @@ class DeviationViewer(QWidget):
         self.report: Any = None
         self.context: dict = {}
 
-        self.target_view = ImageView(self, title=self.tr("Target"))
-        self.measured_view = ImageView(self, title=self.tr("Measured"))
-        self.deviation_view = ImageView(self, title=self.tr("Deviation (measured − expected)"))
+        self.views_area = QWidget(self)
+        self.views_grid = QGridLayout(self.views_area)
+        self.views_grid.setContentsMargins(0, 0, 0, 0)
+        self.target_view = ImageView(self.views_area, title=self.tr("Target"))
+        self.measured_view = ImageView(self.views_area, title=self.tr("Measured"))
+        self.deviation_view = ImageView(self.views_area, title=self.tr("Deviation (measured − expected)"))
         self.measured_view.link(self.target_view)
         self.deviation_view.link(self.target_view)
-        views = QHBoxLayout()
-        for view in (self.target_view, self.measured_view, self.deviation_view):
-            views.addWidget(view)
+        self.view_columns = 0
+        self._arrange_views(3)
+        self.views_area.installEventFilter(self)
 
         self.form = ParamForm(EvaluationSettings, parent=self)
         self.delta_n_box = QDoubleSpinBox(self)
@@ -90,7 +103,8 @@ class DeviationViewer(QWidget):
         self.export_button = QPushButton(self.tr("Export…"), self)
         self.validity_label = QLabel("", self)
         self.validity_label.setWordWrap(True)
-        side = QVBoxLayout()
+        side_panel = QWidget(self)
+        side = QVBoxLayout(side_panel)
         side.addWidget(self.form)
         override = QFormLayout()
         override.addRow(self.tr("n_structure override"), self.delta_n_box)
@@ -100,6 +114,13 @@ class DeviationViewer(QWidget):
         side.addWidget(self.export_button)
         side.addWidget(self.validity_label)
         side.addStretch(1)
+        # MI-107: the settings never take the width of the views; they scroll instead
+        self.side_scroll = QScrollArea(self)
+        self.side_scroll.setWidgetResizable(True)
+        self.side_scroll.setFrameShape(QFrame.NoFrame)
+        self.side_scroll.setWidget(side_panel)
+        self.side_scroll.setMinimumWidth(self.SIDE_MIN_WIDTH_PX)
+        self.side_scroll.setMaximumWidth(self.SIDE_MAX_WIDTH_PX)
 
         self.table = QTableWidget(0, len(_COLUMNS) + 1, self)
         self.table.setHorizontalHeaderLabels([self.tr("region"), *_COLUMNS])
@@ -109,16 +130,64 @@ class DeviationViewer(QWidget):
         bottom.addWidget(self.table, 1)
         bottom.addWidget(self.histogram, 1)
 
-        main = QVBoxLayout()
-        main.addLayout(views, 3)
+        main_panel = QWidget(self)
+        main = QVBoxLayout(main_panel)
+        main.setContentsMargins(0, 0, 0, 0)
+        main.addWidget(self.views_area, 3)
         main.addLayout(bottom, 2)
+        self.splitter = QSplitter(Qt.Horizontal, self)
+        self.splitter.addWidget(main_panel)
+        self.splitter.addWidget(self.side_scroll)
+        self.splitter.setStretchFactor(0, 1)
+        self.splitter.setStretchFactor(1, 0)
+        self.splitter.setCollapsible(0, False)
+        self._side_moved = False
+        self.splitter.splitterMoved.connect(lambda *_: setattr(self, "_side_moved", True))
         layout = QHBoxLayout(self)
-        layout.addLayout(main, 4)
-        layout.addLayout(side, 1)
+        layout.addWidget(self.splitter)
 
         self.compare_button.clicked.connect(self.compare)
         self.classes_box.toggled.connect(lambda *_: self._show_classes())
         self.export_button.clicked.connect(self._ask_export)
+
+    # -- layout (MI-107) ---------------------------------------------------------------------
+    def _arrange_views(self, columns: int) -> None:
+        """Place target, measured and deviation in ``columns`` columns (3, 2 or 1)."""
+        columns = max(1, min(3, int(columns)))
+        if columns == self.view_columns:
+            return
+        views = (self.target_view, self.measured_view, self.deviation_view)
+        for view in views:
+            self.views_grid.removeWidget(view)
+        for index, view in enumerate(views):
+            self.views_grid.addWidget(view, index // columns, index % columns)
+        for c in range(3):
+            self.views_grid.setColumnStretch(c, 1 if c < columns else 0)
+        self.view_columns = columns
+
+    def _fit_side(self) -> None:
+        """Give the settings column the room the views can spare (until the user drags it)."""
+        if self._side_moved:
+            return
+        total = self.splitter.width() - self.splitter.handleWidth()
+        side = total - 2 * self.VIEW_MIN_WIDTH_PX - self.views_grid.horizontalSpacing()
+        if side < self.SIDE_MIN_WIDTH_PX:  # not even two columns: keep one readable column
+            side = total - self.VIEW_MIN_WIDTH_PX
+        side = max(self.SIDE_MIN_WIDTH_PX, min(self.SIDE_MAX_WIDTH_PX, side))
+        self.splitter.setSizes([max(total - side, 0), side])
+
+    def resizeEvent(self, event) -> None:  # noqa: N802 - Qt API
+        """Fit the settings column to the new width (MI-107)."""
+        super().resizeEvent(event)
+        self._fit_side()
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        """Re-arrange the views when their area changes its width."""
+        if watched is self.views_area and event.type() == QEvent.Resize:
+            spacing = self.views_grid.horizontalSpacing()
+            width = event.size().width()
+            self._arrange_views((width + spacing) // (self.VIEW_MIN_WIDTH_PX + spacing))
+        return super().eventFilter(watched, event)
 
     # -- data --------------------------------------------------------------------------------
     def set_data(self, product: Any = None, target: Any = None, *, context: dict | None = None):
