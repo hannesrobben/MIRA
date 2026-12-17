@@ -49,6 +49,31 @@ def test_deviation_viewer_n_structure_override(qtbot):
     assert viewer.report.stats["rmse"] != pytest.approx(first)
 
 
+@pytest.mark.parametrize("width, columns", [(1300, 2), (1700, 3), (800, 1)])
+def test_deviation_viewer_keeps_views_readable_when_narrow(qtbot, width, columns):
+    """MI-107: the settings column never squeezes the views; they wrap instead of being cut."""
+    viewer = DeviationViewer()
+    qtbot.addWidget(viewer)
+    product, target, optics = _layer()
+    viewer.set_data(product, target, context={"phase_sign": optics.phase_sign})
+    viewer.resize(width, 800)
+    viewer.show()
+    qtbot.waitExposed(viewer)
+    views = (viewer.target_view, viewer.measured_view, viewer.deviation_view)
+
+    def readable():
+        # every view at least VIEW_MIN_WIDTH_PX wide, the colour bar fully inside the view
+        return viewer.view_columns == columns and all(
+            view.width() >= DeviationViewer.VIEW_MIN_WIDTH_PX - 1
+            and (not view.histogram.isVisible()
+                 or view.histogram.sceneBoundingRect().right() <= view.graphics.width() + 1)
+            for view in views)
+
+    qtbot.waitUntil(readable, timeout=3000)
+    assert viewer.side_scroll.width() <= DeviationViewer.SIDE_MAX_WIDTH_PX
+    assert viewer.target_view.histogram.sceneBoundingRect().width() > 0
+
+
 def _tiles():
     from mira.products import Grid, TileProduct
 
