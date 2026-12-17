@@ -213,6 +213,18 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
   - Done when: (a) the deviation histogram (`gui/panels/deviation.py`) and the PSD plot (`gui/panels/surface.py`) call
     `nfqt.plots.plain_axes`, so no "(x0.001)" scale factor appears; (b) the table columns of the browser and the
     deviation report fit their content (resize to contents, last column stretches) at 1600 px width. Each with a test.
+- [ ] MI-107: Deviation Viewer: image views squeezed and cut off when the widget is narrow (found during the colleague's review of the system GUI, 2026-12-17; NFS T253) [phase: G]
+  - Priority: medium
+  - Size: S
+  - Depends on: –
+  - Observed: embedded in the system GUI (Results → Evaluation) at 1920 × 1080, target, measured and deviation get
+    about 160 px each; the settings column (`ParamForm` of `EvaluationSettings`, n_structure override) takes most of
+    the width although the layout asks for 4 : 1 (`gui/panels/deviation.py:115`), so plot titles and colour bars are
+    cut at the right edge. The long title "Deviation (measured − expected)" adds to it. Reported as "Deviation not
+    centred, parts of the graph missing".
+  - Done when: the settings column sits in a scroll area or a splitter with a bounded width; the three views keep a
+    minimum width and wrap to two rows when the space is too small; at 1200 px widget width every view shows its
+    full title and colour bar (offscreen test on the view geometry); same check in `mira-gui`.
 
 ## In Progress
 <!-- Claude Code moves a todo here when starting work. -->

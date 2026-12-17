@@ -758,3 +758,11 @@ Format and rules: see "Work log (mandatory)" in CLAUDE.md. Earlier work is summa
 - **Tests:** none (todo only); MIRA GUI 13 passed against nfqt Q7
 - **Commits:** see the docs(todo) commit of this entry
 - **Follow-ups:** MI-106 after nfqt Q7 is merged
+
+### 2026-12-17 09:57 CET — [MI-107] Todo: Deviation Viewer layout when narrow
+- **Status:** done
+- **Changes:**
+  - `TODO.md`: new MI-107 (settings column takes the width, image views cut off), found during the colleague's review of the system GUI (NFS T253).
+- **Tests:** none (todo bookkeeping only)
+- **Commits:** see `git log` of branch `docs/mi-107-deviation-layout-todo`
+- **Follow-ups:** –
