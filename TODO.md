@@ -213,18 +213,6 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
   - Done when: (a) the deviation histogram (`gui/panels/deviation.py`) and the PSD plot (`gui/panels/surface.py`) call
     `nfqt.plots.plain_axes`, so no "(x0.001)" scale factor appears; (b) the table columns of the browser and the
     deviation report fit their content (resize to contents, last column stretches) at 1600 px width. Each with a test.
-- [ ] MI-107: Deviation Viewer: image views squeezed and cut off when the widget is narrow (found during the colleague's review of the system GUI, 2026-12-17; NFS T253) [phase: G]
-  - Priority: medium
-  - Size: S
-  - Depends on: –
-  - Observed: embedded in the system GUI (Results → Evaluation) at 1920 × 1080, target, measured and deviation get
-    about 160 px each; the settings column (`ParamForm` of `EvaluationSettings`, n_structure override) takes most of
-    the width although the layout asks for 4 : 1 (`gui/panels/deviation.py:115`), so plot titles and colour bars are
-    cut at the right edge. The long title "Deviation (measured − expected)" adds to it. Reported as "Deviation not
-    centred, parts of the graph missing".
-  - Done when: the settings column sits in a scroll area or a splitter with a bounded width; the three views keep a
-    minimum width and wrap to two rows when the space is too small; at 1200 px widget width every view shows its
-    full title and colour bar (offscreen test on the view geometry); same check in `mira-gui`.
 
 ## In Progress
 <!-- Claude Code moves a todo here when starting work. -->
@@ -232,6 +220,7 @@ never copied 1:1. Computation and plotting stay separate (CLAUDE.md); `import mi
 ## Blocked
 <!-- Format: todo as above, plus the line "Blocked by: <reason or ID>". -->
 ## Done
+- [x] MI-107: Deviation Viewer: image views squeezed and cut off when the widget is narrow (NFS T253) — 2026-12-17 — settings column in a scroll area (220–380 px) beside the views in a splitter, shrinking on narrow widths until the user drags it; views in a grid that wraps to 2 rows / 1 column so that no view is narrower than 360 px (300 px still cut the colour bar) — commits: see WORKLOG.
 - [x] MI-104: A layer opened from an experiment file gets its ParameterSet (found during the mira-gui acceptance test of 2026-12-09) — 2026-12-09 — the browser passes the ParameterSet named by the members' `config_hash` (`/metadata/dhm/parameter_sets`) as context; before, every comparison with a height target failed on the missing `phase_sign` — commits: `c0d1eba`.
 - [x] MI-101: Grid segmentation of an empty mask — 2026-12-06 — `segment_by_grid` raises `SegmentationError` instead of returning `[]`; non-empty structures unchanged (full suite green) — commits: `bc98d33`.
 - [x] MI-102: Number test for the curvature — 2026-12-06 — paraboloid h = a x² + b y² on an anisotropic grid gives the exact Laplacian 2a + 2b; audit row F16 updated — commits: `6e18d52`.
